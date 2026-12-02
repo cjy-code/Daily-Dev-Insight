@@ -1,5 +1,6 @@
 package com.dailydevinsight.admin.service;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -16,6 +17,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.UUID;
 
+@Slf4j
 @Service
 public class NewsThumbnailStorageService {
 
@@ -58,6 +60,7 @@ public class NewsThumbnailStorageService {
             Path savedFile = downloadFile(normalizedUrl, targetFile);
             return buildPublicPath(targetDate, savedFile.getFileName().toString());
         } catch (Exception exception) {
+            log.warn("Thumbnail download failed: url={}, cause={}", imageUrl, exception.toString());
             return null;
         }
     }

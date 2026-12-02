@@ -9,6 +9,7 @@ import com.dailydevinsight.admin.entity.CrawlSchedule;
 import com.dailydevinsight.config.RedisCacheConfig;
 import com.dailydevinsight.entity.TechNews;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,7 @@ import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class TechNewsCrawlingService {
@@ -377,6 +379,7 @@ public class TechNewsCrawlingService {
             }
             return normalizeDomain(uri.getHost());
         } catch (Exception exception) {
+            log.debug("Failed to resolve host from URL: url={}, cause={}", urlText, exception.toString());
             return "";
         }
     }

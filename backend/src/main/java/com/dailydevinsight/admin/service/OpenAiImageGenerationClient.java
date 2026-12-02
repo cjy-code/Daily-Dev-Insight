@@ -2,6 +2,7 @@ package com.dailydevinsight.admin.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpEntity;
@@ -10,6 +11,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.client.RestTemplate;
 
 import java.io.InputStream;
@@ -25,6 +27,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
+@Slf4j
 @Component
 @ConditionalOnProperty(name = "llm.provider", havingValue = "openai")
 public class OpenAiImageGenerationClient implements ImageGenerationClient {
@@ -47,7 +50,7 @@ public class OpenAiImageGenerationClient implements ImageGenerationClient {
             ObjectMapper objectMapper,
             @Value("${openai.api-key:}") String apiKey,
             @Value("${openai.base-url:https://api.openai.com}") String baseUrl,
-            @Value("${openai.image-model:gpt-image-1}") String imageModel,
+            @Value("${openai.image-model:gpt-image-2}") String imageModel,
             @Value("${crawler.thumbnail-upload-dir:./uploads}") String thumbnailUploadDirectory
     ) {
         this.restTemplate = new RestTemplate();
@@ -90,8 +93,21 @@ public class OpenAiImageGenerationClient implements ImageGenerationClient {
             );
 
             String publicPath = saveImageFromResponse(responseEntity.getBody(), targetDate);
-            return publicPath == null ? "" : publicPath;
-        } catch (Exception ignoredException) {
+            if (publicPath == null || publicPath.isBlank()) {
+                log.warn("OpenAI image generation returned no image data (model={})", imageModel);
+                return "";
+            }
+            return publicPath;
+        } catch (RestClientResponseException responseException) {
+            log.warn(
+                    "OpenAI image generation failed: status={}, model={}, body={}",
+                    responseException.getStatusCode().value(),
+                    imageModel,
+                    responseException.getResponseBodyAsString()
+            );
+            return "";
+        } catch (Exception exception) {
+            log.warn("OpenAI image generation failed (model={}): {}", imageModel, exception.toString());
             return "";
         }
     }

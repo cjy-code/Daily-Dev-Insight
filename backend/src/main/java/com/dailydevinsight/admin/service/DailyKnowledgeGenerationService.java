@@ -19,6 +19,7 @@ import com.dailydevinsight.entity.DailyTrendInsight;
 import com.dailydevinsight.repository.DailyKnowledgeRepository;
 import com.dailydevinsight.repository.DailyTrendInsightRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Caching;
 import org.springframework.beans.factory.ObjectProvider;
@@ -30,6 +31,7 @@ import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class DailyKnowledgeGenerationService {
@@ -624,7 +626,8 @@ public class DailyKnowledgeGenerationService {
             if (normalizedImageUrl.startsWith("http://") || normalizedImageUrl.startsWith("https://")) {
                 normalizedImageUrl = URI.create(normalizedImageUrl).getPath();
             }
-        } catch (Exception ignoredException) {
+        } catch (Exception exception) {
+            log.debug("Failed to parse generated image URL: url={}, cause={}", generatedImageUrl, exception.toString());
             return "";
         }
         return normalizeUploadPath(normalizedImageUrl);
