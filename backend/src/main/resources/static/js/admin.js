@@ -712,6 +712,30 @@
     }
 
     /**
+     * @date 2026-08-30
+     * @desc 오늘의 개발 트렌드 생성 폼의 중복 제출을 막기 위해 제출 시 버튼을 비활성화합니다.
+     */
+    function bindDailyTrendGenerateSubmitGuard() {
+        const form = document.querySelector('.daily-trend-generate-form');
+        if (!form) {
+            return;
+        }
+        const submitButton = form.querySelector('button[type="submit"]');
+        if (!submitButton) {
+            return;
+        }
+        form.addEventListener('submit', (event) => {
+            if (form.dataset.submitting === 'true') {
+                event.preventDefault();
+                return;
+            }
+            form.dataset.submitting = 'true';
+            submitButton.disabled = true;
+            submitButton.textContent = '생성 중...';
+        });
+    }
+
+    /**
      * @date 2026-04-23
      * @desc 하단 우측에 토스트 메시지를 표시합니다.
      */
@@ -1944,6 +1968,7 @@
                 return;
             }
 
+            confirmButton.disabled = true;
             summaryElement.textContent = '미리보기 크롤링 요청을 시작합니다.';
             renderPreviewItems([]);
             openModal();
@@ -1971,17 +1996,21 @@
                 if (!payload.success) {
                     summaryElement.textContent = payload.message || '미리보기 생성에 실패했습니다.';
                     renderPreviewItems([]);
+                    confirmButton.disabled = true;
                     stopPreviewTimer();
                     return;
                 }
 
+                const previewItems = payload.previewItems || [];
                 summaryElement.textContent = '수집 ' + (payload.collectedCount || 0)
                     + '건/ 조건 일치 ' + (payload.filteredCount || 0) + '건/ 소요 ' + previewElapsedSeconds + '초';
-                renderPreviewItems(payload.previewItems || []);
+                renderPreviewItems(previewItems);
+                confirmButton.disabled = previewItems.length === 0;
                 stopPreviewTimer();
             } catch (error) {
                 summaryElement.textContent = '미리보기 조회 중 오류가 발생했습니다.';
                 renderPreviewItems([]);
+                confirmButton.disabled = true;
                 stopPreviewTimer();
             }
         }
@@ -2098,6 +2127,7 @@
         bindCronScheduleBuilder('schedule');
         bindCronScheduleBuilder('crawlSchedule');
         bindGenerationActionGuard();
+        bindDailyTrendGenerateSubmitGuard();
         bindPromptTemplateSaveLimitGuard();
         bindPromptTemplateToggleConfirm();
         bindPromptTemplateActiveToggle();
