@@ -62,5 +62,19 @@
         });
     }
 
+    /**
+     * @date 2026-12-02
+     * @desc 열람 전용 계정에서 변경 폼을 비활성화합니다. 실제 차단은 서버 권한 검사가 담당합니다.
+     */
+    function disableMutationFormsForReadonly() {
+        if (!document.querySelector('[data-admin-readonly]')) {
+            return;
+        }
+        document.querySelectorAll('.admin-content form[method="post"], #confirmCrawlPreviewRunButton').forEach((element) => {
+            element.setAttribute('inert', '');
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', bindAdminSideNavAccordion);
+    document.addEventListener('DOMContentLoaded', disableMutationFormsForReadonly);
 })();

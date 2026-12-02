@@ -50,4 +50,11 @@ class AuthControllerTest {
 
         verify(authService).logout(any(), any(), any());
     }
+
+    @Test
+    @WithMockUser(roles = "ADMIN_VIEWER")
+    void logout_Viewer_ShouldRedirectToAdminLogin() throws Exception {
+        mockMvc.perform(post("/auth/logout").with(csrf()))
+                .andExpect(redirectedUrl("/admin/login?logout"));
+    }
 }

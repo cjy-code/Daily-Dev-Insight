@@ -5,10 +5,13 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -17,12 +20,15 @@ import org.springframework.security.web.authentication.logout.SecurityContextLog
 import org.springframework.security.web.csrf.CsrfException;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Objects;
+import java.util.Set;
 
 @Configuration
 public class SecurityConfig {
 
     private static final String ROLE_ADMIN = "ROLE_ADMIN";
+    private static final String ROLE_ADMIN_VIEWER = "ROLE_ADMIN_VIEWER";
     private static final String ROLE_USER = "ROLE_USER";
     private static final String USER_LOGIN_PATH = "/login";
     private static final String ADMIN_LOGIN_PATH = "/admin/login";
@@ -30,6 +36,7 @@ public class SecurityConfig {
     private static final String ADMIN_SUCCESS_PATH = "/admin";
     private static final String ADMIN_DENIED_PATH = "/admin/login?adminDenied=true";
     private static final String ADMIN_CSRF_ERROR_PATH = "/admin/login?csrfError=true";
+    private static final String VIEWER_DENIED_MESSAGE = "열람 전용 계정은 사용할 수 없는 기능입니다.";
     private static final String LOGOUT_PATH = "/auth/logout";
 
     /**
@@ -46,13 +53,17 @@ public class SecurityConfig {
                 .securityMatcher("/admin/**")
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(ADMIN_LOGIN_PATH, "/error", "/css/**", "/js/**", "/images/**", "/fonts/**", "/uploads/**").permitAll()
+                        // 회원 정보(이메일 등)는 열람 전용 계정에 노출하지 않는다.
+                        .requestMatchers("/admin/members", "/admin/members/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/admin/**").hasAnyRole("ADMIN", "ADMIN_VIEWER")
+                        .requestMatchers(HttpMethod.HEAD, "/admin/**").hasAnyRole("ADMIN", "ADMIN_VIEWER")
                         .anyRequest().hasRole("ADMIN")
                 )
                 .formLogin(form -> form
                         .loginPage(ADMIN_LOGIN_PATH)
                         .loginProcessingUrl(ADMIN_LOGIN_PATH)
                         .successHandler((request, response, authentication) ->
-                                processRoleBoundLoginSuccess(request, response, authentication, ROLE_ADMIN, ADMIN_SUCCESS_PATH, ADMIN_LOGIN_PATH))
+                                processRoleBoundLoginSuccess(request, response, authentication, Set.of(ROLE_ADMIN, ROLE_ADMIN_VIEWER), ADMIN_SUCCESS_PATH, ADMIN_LOGIN_PATH))
                         .permitAll()
                 )
                 .exceptionHandling(exception -> exception
@@ -84,7 +95,7 @@ public class SecurityConfig {
                         .loginPage(USER_LOGIN_PATH)
                         .loginProcessingUrl(USER_LOGIN_PATH)
                         .successHandler((request, response, authentication) ->
-                                processRoleBoundLoginSuccess(request, response, authentication, ROLE_USER, USER_SUCCESS_PATH, USER_LOGIN_PATH))
+                                processRoleBoundLoginSuccess(request, response, authentication, Set.of(ROLE_USER), USER_SUCCESS_PATH, USER_LOGIN_PATH))
                         .permitAll()
                 )
                 .userDetailsService(userDetailsService);
@@ -109,11 +120,11 @@ public class SecurityConfig {
             HttpServletRequest request,
             HttpServletResponse response,
             Authentication authentication,
-            String requiredRole,
+            Set<String> allowedRoles,
             String successRedirectPath,
             String loginPath
     ) throws IOException {
-        if (hasAuthority(authentication, requiredRole)) {
+        if (allowedRoles.stream().anyMatch(role -> hasAuthority(authentication, role))) {
             response.sendRedirect(successRedirectPath);
             return;
         }
@@ -155,6 +166,29 @@ public class SecurityConfig {
             response.sendRedirect(ADMIN_CSRF_ERROR_PATH);
             return;
         }
+        if (hasAuthority(SecurityContextHolder.getContext().getAuthentication(), ROLE_ADMIN_VIEWER)) {
+            writeViewerDenied(request, response);
+            return;
+        }
         response.sendRedirect(ADMIN_DENIED_PATH);
+    }
+
+    /**
+     * @date 2026-12-02
+     * @desc 열람 전용 계정의 거부 응답을 403으로 반환합니다. JSON 요청에는 JSON, 화면 요청에는 안내 HTML을 사용합니다.
+     */
+    private void writeViewerDenied(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        String contentType = request.getContentType();
+        boolean jsonRequest = contentType != null && contentType.startsWith(MediaType.APPLICATION_JSON_VALUE);
+        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        if (jsonRequest) {
+            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+            response.getWriter().write("{\"success\":false,\"errorCode\":\"READ_ONLY_ACCOUNT\",\"message\":\"" + VIEWER_DENIED_MESSAGE + "\"}");
+            return;
+        }
+        response.setContentType(MediaType.TEXT_HTML_VALUE);
+        response.getWriter().write("<!DOCTYPE html><html lang=\"ko\"><head><meta charset=\"UTF-8\"><title>접근 제한</title></head>"
+                + "<body><p>" + VIEWER_DENIED_MESSAGE + "</p><a href=\"" + request.getContextPath() + "/admin/dashboard\">대시보드로 돌아가기</a></body></html>");
     }
 }

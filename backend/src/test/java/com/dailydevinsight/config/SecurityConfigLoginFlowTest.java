@@ -53,10 +53,19 @@ class SecurityConfigLoginFlowTest {
                 .roles("USER")
                 .build();
 
+        UserDetails viewerUser = User.builder()
+                .username("viewer")
+                .password(ENCODED_PW)
+                .roles("ADMIN_VIEWER")
+                .build();
+
         given(userDetailsService.loadUserByUsername(anyString())).willAnswer(invocation -> {
             String username = invocation.getArgument(0);
             if ("admin".equals(username)) {
                 return adminUser;
+            }
+            if ("viewer".equals(username)) {
+                return viewerUser;
             }
             if ("user".equals(username)) {
                 return normalUser;
@@ -110,6 +119,20 @@ class SecurityConfigLoginFlowTest {
         mockMvc.perform(formLogin("/admin/login").user("user").password("pw"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/admin/login?error"))
+                .andExpect(unauthenticated());
+    }
+
+    @Test
+    void adminLogin_WithViewerRole_ShouldRedirectToAdminRoot() throws Exception {
+        mockMvc.perform(formLogin("/admin/login").user("viewer").password("pw"))
+                .andExpect(redirectedUrl("/admin"))
+                .andExpect(authenticated().withUsername("viewer"));
+    }
+
+    @Test
+    void userLogin_WithViewerRole_ShouldBeRejected() throws Exception {
+        mockMvc.perform(formLogin("/login").user("viewer").password("pw"))
+                .andExpect(redirectedUrl("/login?error"))
                 .andExpect(unauthenticated());
     }
 }

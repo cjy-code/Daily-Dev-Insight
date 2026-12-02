@@ -36,7 +36,7 @@ public class AuthController {
 
         boolean isAdmin = authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
-                .anyMatch("ROLE_ADMIN"::equals);
+                .anyMatch(role -> "ROLE_ADMIN".equals(role) || "ROLE_ADMIN_VIEWER".equals(role));
 
         return isAdmin ? "/admin/login?logout" : "/login?logout";
     }

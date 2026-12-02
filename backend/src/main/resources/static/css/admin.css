@@ -1876,3 +1876,18 @@ body {
     color: var(--admin-sub);
     font-variant-numeric: tabular-nums;
 }
+
+.admin-readonly-badge {
+    display: inline-block;
+    margin: 8px 0 0;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #fff3cd;
+    color: #664d03;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+form[inert] {
+    opacity: 0.5;
+}

@@ -1,10 +1,11 @@
 ﻿<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="ko">
 <body>
 <aside class="admin-side" th:fragment="adminNav(currentMenu)">
     <div class="admin-side-brand">
         <span class="admin-side-eyebrow">Control Room</span>
         <h3>Admin Console</h3>
+        <p class="admin-readonly-badge" sec:authorize="hasRole('ADMIN_VIEWER')" data-admin-readonly>열람 전용</p>
     </div>
     <nav class="admin-side-nav" aria-label="관리자 메뉴">
         <a th:href="@{/admin/dashboard}"
@@ -48,7 +49,7 @@
                    th:attr="aria-current=${currentMenu == 'posts-news'} ? 'page' : null">테크 뉴스</a>
             </div>
         </section>
-        <a th:href="@{/admin/members}"
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/members}"
            th:classappend="${currentMenu == 'members'} ? ' active' : ''"
            th:attr="aria-current=${currentMenu == 'members'} ? 'page' : null">회원 관리</a>
         <section class="admin-side-nav-group"

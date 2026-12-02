@@ -176,4 +176,16 @@ class AdminManagementServiceTest {
                 .createdAt(LocalDateTime.now())
                 .build();
     }
+
+    @Test
+    void updateUser_ShouldAcceptViewerRoleAndRejectUnknownRole() {
+        com.dailydevinsight.entity.User user = com.dailydevinsight.entity.User.builder().id(1L).userId("viewer").build();
+        when(userRepository.findById(1L)).thenReturn(java.util.Optional.of(user));
+
+        adminManagementService.updateUser(1L, "admin_viewer", "ACTIVE");
+
+        verify(userRepository).save(org.mockito.ArgumentMatchers.argThat(saved -> "ADMIN_VIEWER".equals(saved.getRole())));
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> adminManagementService.updateUser(1L, "SUPER", "ACTIVE"));
+    }
 }
