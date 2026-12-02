@@ -29,6 +29,9 @@ public class ScheduledGenerationExecutor {
             return;
         }
 
+        // 실패해도 다음 예약까지 대기한다. LLM 호출 전에 기록해 매분 재시도로 비용이 늘지 않게 한다.
+        generationScheduleService.markExecuted(now);
+
         try {
             dailyTrendInsightService.generateScheduledDailyTrend(LocalDate.now());
         } catch (Exception trendException) {
@@ -36,9 +39,6 @@ public class ScheduledGenerationExecutor {
         }
 
         GenerationExecutionResult executionResult = dailyKnowledgeGenerationService.executeScheduledGeneration(LocalDate.now());
-        if (executionResult.isSuccess()) {
-            generationScheduleService.markExecuted(now);
-        }
         log.info(
                 "Reserved generation executed at {} (success={}, errorCode={})",
                 now,
