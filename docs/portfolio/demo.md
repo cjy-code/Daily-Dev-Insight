@@ -7,7 +7,7 @@
 
 ## 1. 홈 피드
 
-![홈 피드](../images/screen-main.jpg)
+![홈 피드 스크롤 시연](../images/demo-home.gif)
 
 사용자 첫 화면에서 오늘의 지식, 기술 뉴스, 일일 개발 트렌드가 함께 노출되는 흐름을 보여준다.
 
@@ -19,11 +19,7 @@
 
 ## 2. 인사이트 상세
 
-![인사이트 상세](../images/screen-detail.jpg)
-
 ![좋아요, 북마크, 댓글, 대댓글 시연](../images/demo-engagement.gif)
-
-![댓글과 삭제 placeholder](../images/screen-detail-comments.jpg)
 
 상세 조회, 조회수, 좋아요, 북마크, 댓글, 대댓글 흐름을 보여준다.
 
