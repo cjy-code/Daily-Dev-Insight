@@ -21,6 +21,8 @@
 
 ![인사이트 상세](../images/screen-detail.jpg)
 
+![댓글과 삭제 placeholder](../images/screen-detail-comments.jpg)
+
 상세 조회, 조회수, 좋아요, 북마크, 댓글, 대댓글 흐름을 보여준다.
 
 보여주는 가치:
@@ -32,6 +34,10 @@
 ## 3. 관리자 크롤링과 일일 트렌드
 
 ![관리자 크롤링과 트렌드](../images/screen-admin-crawling.jpg)
+
+![크롤링 조건 프리셋](../images/screen-admin-crawling-preset.jpg)
+
+![일일 트렌드 생성 성공/실패 이력](../images/screen-admin-trend-history.jpg)
 
 관리자 화면에서 크롤링 조건 프리셋, 수동 크롤링, 실행 이력, 일일 트렌드 생성을 관리하는 흐름을 보여준다.
 
