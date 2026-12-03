@@ -7,7 +7,7 @@
 
 ## 1. 홈 피드
 
-![홈 피드 스크롤 시연](../images/demo-home.gif)
+<img src="../images/demo-home.gif" alt="홈 피드 스크롤 시연" width="640">
 
 사용자 첫 화면에서 오늘의 지식, 기술 뉴스, 일일 개발 트렌드가 함께 노출되는 흐름을 보여준다.
 
@@ -19,7 +19,7 @@
 
 ## 2. 인사이트 상세
 
-![좋아요, 북마크, 댓글, 대댓글 시연](../images/demo-engagement.gif)
+<img src="../images/demo-engagement.gif" alt="좋아요, 북마크, 댓글, 대댓글 시연" width="640">
 
 상세 조회, 조회수, 좋아요, 북마크, 댓글, 대댓글 흐름을 보여준다.
 
@@ -31,61 +31,73 @@
 
 ## 3. 관리자 크롤링과 일일 트렌드
 
-![관리자 크롤링과 트렌드](../images/screen-admin-crawling.jpg)
+관리자가 코드 수정 없이 뉴스 수집 조건을 정하고, 수집한 뉴스로 트렌드를 만들고, 결과를 이력으로 확인하는 흐름이다.
 
-![크롤링 조건 프리셋](../images/screen-admin-crawling-preset.jpg)
+`조건 저장 -> 수동 실행 -> 트렌드 확인 -> 이력 추적`
 
-![수동 크롤링 설정](../images/screen-admin-crawling-manual.jpg)
+### 3-1. 수집 조건을 프리셋으로 저장한다
 
-![일일 트렌드 생성 성공/실패 이력](../images/screen-admin-trend-history.jpg)
+자주 쓰는 RSS 소스와 키워드 조건을 저장해 수동 실행과 예약 설정에서 재사용한다.
 
-관리자 화면에서 크롤링 조건 프리셋, 수동 크롤링, 실행 이력, 일일 트렌드 생성을 관리하는 흐름을 보여준다.
+<img src="../images/screen-admin-crawling-preset.jpg" alt="크롤링 조건 프리셋" width="560">
 
-보여주는 가치:
+### 3-2. 프리셋을 불러와 수동으로 수집한다
 
-- 관리자가 코드 수정 없이 RSS 수집 조건을 운영할 수 있다.
-- 일일 트렌드 생성이 숨은 배치가 아니라 관리자 워크플로우로 노출된다.
-- 성공/실패 이력을 확인할 수 있어 운영 관점의 추적성이 있다.
+프리셋을 적용한 뒤 대상 날짜, 최대 수집 건수, 포함 키워드(AND/OR)를 조정할 수 있다.
+
+<img src="../images/screen-admin-crawling-manual.jpg" alt="수동 크롤링 설정" width="560">
+
+### 3-3. 수집한 뉴스로 일일 트렌드를 만든다
+
+뉴스 20건을 분석한 키워드와 요약을 확인하고, 사용자 화면 노출 여부를 정한다.
+
+<img src="../images/screen-admin-crawling.jpg" alt="일일 개발 트렌드 관리" width="560">
+
+### 3-4. 성공과 실패를 이력으로 추적한다
+
+예약/수동 구분, 성공/실패, 오류 원인이 남는다. 아래 화면에서는 API 키 누락으로 실패한 시도를 확인할 수 있다.
+
+<img src="../images/screen-admin-trend-history.jpg" alt="일일 트렌드 생성 성공/실패 이력" width="560">
 
 ## 4. AI 생성 흐름
 
-프롬프트 템플릿 확인:
+OpenAI 결과를 바로 게시하지 않고, 관리자가 미리보기에서 검토하고 고친 뒤 저장하는 흐름이다.
 
-![프롬프트 템플릿](../images/screen-generation-template.jpg)
+`템플릿 확인 -> 미리보기 -> 수정 -> 저장 -> 홈 노출`
 
-생성 결과 미리보기와 이전 결과 비교:
+### 4-1. 사용할 프롬프트 템플릿을 확인한다
 
-![생성 결과 미리보기](../images/screen-generation-preview.jpg)
+여러 템플릿 중 하나를 활성화해 생성에 사용한다.
 
-저장 전 제목과 요약 수정:
+<img src="../images/screen-generation-template.jpg" alt="프롬프트 템플릿" width="560">
 
-![저장 전 수정](../images/screen-generation-edit.jpg)
+### 4-2. 생성 결과를 미리 본다
 
-저장 후 생성 이력:
+왼쪽은 프롬프트와 참고 트렌드, 가운데는 새 결과, 오른쪽은 같은 날짜의 이전 결과다. 이 단계에서는 아직 저장되지 않는다.
 
-![생성 이력](../images/screen-generation-history.jpg)
+<img src="../images/screen-generation-preview.jpg" alt="생성 결과 미리보기와 이전 결과 비교" width="560">
 
-저장한 글의 홈 노출 (8월 18일 글):
+### 4-3. 저장 전에 제목과 요약을 고친다
 
-![저장 후 홈 노출](../images/screen-generation-home.jpg)
+예시에서는 제목과 요약을 다듬었다. 본문도 수정할 수 있다.
 
-시연 흐름:
+<img src="../images/screen-generation-edit.jpg" alt="저장 전 제목과 요약 수정" width="560">
 
-- 관리자 생성 화면 진입
-- 프롬프트 템플릿 선택 또는 검토
-- 일일 지식 생성 결과 미리보기
-- 저장 전 제목, 요약 수정 (본문도 수정 가능)
-- 저장 후 사용자 화면 노출 확인
+### 4-4. 저장하고 이력을 확인한다
 
-보여줄 가치:
+맨 위 `MANUAL` / `SUCCESS` 행이 방금 저장한 결과다.
 
-- OpenAI 결과를 바로 게시하지 않고 관리자가 검토한다.
-- 미리보기, 수정, 저장, 공개 화면 확인의 단계를 분리했다.
-- AI를 단순 생성 버튼이 아니라 운영 가능한 콘텐츠 생성 흐름으로 다룬다.
+<img src="../images/screen-generation-history.jpg" alt="생성 이력" width="560">
+
+### 4-5. 사용자 홈에서 노출을 확인한다
+
+첫 줄 오른쪽 카드가 저장한 8월 18일 글이다.
+
+<img src="../images/screen-generation-home.jpg" alt="저장 후 홈 노출" width="560">
 
 ## 5. 일일 트렌드 인사이트 흐름
 
-![홈 트렌드에서 일일 지식으로 이어지는 흐름](../images/demo-trend-to-insight.gif)
+<img src="../images/demo-trend-to-insight.gif" alt="홈 트렌드에서 일일 지식으로 이어지는 흐름" width="640">
 
 GIF는 12월 3일 트렌드(`양자암호`)를 참고해 생성된 일일 지식이 사용자 화면에 노출되는 부분을 보여준다. 트렌드 생성과 관리자 화면은 3번, 생성 화면의 트렌드 참고 영역은 4번 이미지를 참고한다.
 
