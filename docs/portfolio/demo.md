@@ -21,6 +21,8 @@
 
 ![인사이트 상세](../images/screen-detail.jpg)
 
+![좋아요, 북마크, 댓글, 대댓글 시연](../images/demo-engagement.gif)
+
 ![댓글과 삭제 placeholder](../images/screen-detail-comments.jpg)
 
 상세 조회, 조회수, 좋아요, 북마크, 댓글, 대댓글 흐름을 보여준다.
@@ -37,6 +39,8 @@
 
 ![크롤링 조건 프리셋](../images/screen-admin-crawling-preset.jpg)
 
+![수동 크롤링 설정](../images/screen-admin-crawling-manual.jpg)
+
 ![일일 트렌드 생성 성공/실패 이력](../images/screen-admin-trend-history.jpg)
 
 관리자 화면에서 크롤링 조건 프리셋, 수동 크롤링, 실행 이력, 일일 트렌드 생성을 관리하는 흐름을 보여준다.
@@ -49,14 +53,32 @@
 
 ## 4. AI 생성 흐름
 
-상태: 실제 GIF 또는 스크린샷 추가 예정
+프롬프트 템플릿 확인:
 
-촬영할 흐름:
+![프롬프트 템플릿](../images/screen-generation-template.jpg)
+
+생성 결과 미리보기와 이전 결과 비교:
+
+![생성 결과 미리보기](../images/screen-generation-preview.jpg)
+
+저장 전 제목과 요약 수정:
+
+![저장 전 수정](../images/screen-generation-edit.jpg)
+
+저장 후 생성 이력:
+
+![생성 이력](../images/screen-generation-history.jpg)
+
+저장한 글의 홈 노출 (8월 18일 글):
+
+![저장 후 홈 노출](../images/screen-generation-home.jpg)
+
+시연 흐름:
 
 - 관리자 생성 화면 진입
 - 프롬프트 템플릿 선택 또는 검토
 - 일일 지식 생성 결과 미리보기
-- 저장 전 제목, 요약, 본문 수정
+- 저장 전 제목, 요약 수정 (본문도 수정 가능)
 - 저장 후 사용자 화면 노출 확인
 
 보여줄 가치:
@@ -67,9 +89,11 @@
 
 ## 5. 일일 트렌드 인사이트 흐름
 
-상태: 실제 GIF 또는 스크린샷 추가 예정
+![홈 트렌드에서 일일 지식으로 이어지는 흐름](../images/demo-trend-to-insight.gif)
 
-촬영할 흐름:
+GIF는 12월 3일 트렌드(`양자암호`)를 참고해 생성된 일일 지식이 사용자 화면에 노출되는 부분을 보여준다. 트렌드 생성과 관리자 화면은 3번, 생성 화면의 트렌드 참고 영역은 4번 이미지를 참고한다.
+
+전체 흐름:
 
 - 기준일 뉴스 수집 또는 기존 뉴스 확인
 - 일일 개발 트렌드 생성
