@@ -18,7 +18,7 @@ Notion은 3~5분 안에 읽는 요약 페이지로 두고, 상세 설명과 시�
 | 문서 | 역할 |
 |---|---|
 | [Notion 요약](https://app.notion.com/p/DailyDevInsight-RSS-AI-3b8806eb2ec081d6be8fd464578b8f4e) | 채용담당자/면접관이 빠르게 보는 포트폴리오 요약 |
-| [시연 화면](docs/portfolio/demo.md) | 기능별 화면, 캡처 의도, GIF 촬영 우선순위 |
+| [시연 화면](docs/portfolio/demo.md) | 기능별 화면, 시연 GIF, 단계별 설명 |
 | [문제 해결 사례](docs/portfolio/problem-solving.md) | SSRF/XXE, 댓글 성능 판단, AI 콘텐츠 파이프라인 |
 | [아키텍처 상세](docs/portfolio/architecture.md) | 서비스 흐름, ERD, 운영상 한계 |
 
