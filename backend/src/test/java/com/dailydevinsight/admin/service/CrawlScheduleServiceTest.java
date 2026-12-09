@@ -187,11 +187,28 @@ class CrawlScheduleServiceTest {
             // when
             CrawlSchedule saved = crawlScheduleService.updateSchedule(validForm(f -> {
                 f.setIncludeKeywords(list("a", "b"));
-                f.setIncludeKeywordOperators(list("OR", "AND", "AND", "OR"));
+                f.setIncludeKeywordOperators(list("AND", "AND", "OR"));
             }));
 
             // then
-            assertThat(saved.getIncludeKeywordOperators()).isEqualTo("OR,AND");
+            assertThat(saved.getIncludeKeywordOperators()).isEqualTo("AND,AND");
+        }
+
+        @Test
+        @DisplayName("[회귀] 같은 연산자가 반복돼도 중복 제거하지 않고 키워드 순서대로 저장한다")
+        void keepsRepeatedOperators() {
+            // given
+            givenSchedule(schedule(false, "0 0 8 * * *", null));
+            given(crawlScheduleRepository.save(any(CrawlSchedule.class))).willAnswer(returnsFirstArg());
+
+            // when
+            CrawlSchedule saved = crawlScheduleService.updateSchedule(validForm(f -> {
+                f.setIncludeKeywords(list("a", "b", "c"));
+                f.setIncludeKeywordOperators(list("and", "and"));
+            }));
+
+            // then: 기존 버그에서는 "OR,AND,OR"로 저장되어 A AND B OR C로 동작했다
+            assertThat(saved.getIncludeKeywordOperators()).isEqualTo("OR,AND,AND");
         }
 
         @ParameterizedTest

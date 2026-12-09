@@ -66,6 +66,22 @@ class CrawlConditionPresetServiceTest {
         }
 
         @Test
+        @DisplayName("[회귀] 키워드별 연산자가 반복돼도 중복 제거하지 않는다")
+        void keepsRepeatedOperators() {
+            // given
+            given(crawlConditionPresetRepository.save(any(CrawlConditionPreset.class))).willAnswer(returnsFirstArg());
+
+            // when
+            CrawlConditionPreset saved = crawlConditionPresetService.savePreset(validForm(f -> {
+                f.setIncludeKeywords(List.of("a", "b", "c", "d"));
+                f.setIncludeKeywordOperators(List.of("OR", "AND", "AND", "AND"));
+            }));
+
+            // then: 기존 버그에서는 "OR,AND,OR,OR"로 저장됐다
+            assertThat(saved.getIncludeKeywordOperators()).isEqualTo("OR,AND,AND,AND");
+        }
+
+        @Test
         @DisplayName("기존 ID로 저장하면 같은 ID를 유지하고 최초 생성 시각을 보존한다")
         void updatesExistingPreset() {
             // given
