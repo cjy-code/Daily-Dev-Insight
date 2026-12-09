@@ -6,7 +6,7 @@
 ## 1. 목표
 
 - 계층마다 맞는 방식으로 테스트하고, 정상 케이스뿐 아니라 경계값·예외·실패 케이스까지 검증한다.
-- 외부 시스템(OpenAI, RSS 사이트, Oracle, Redis) 없이 `./gradlew test` 하나로 모든 테스트가 돈다.
+- 외부 시스템(OpenAI, RSS 사이트, Oracle, Redis) 없이 `./gradlew test` 하나로 모든 테스트가 돈다. (예외: `OPENAI_API_KEY` 환경 변수가 있으면 "키 없음" 테스트 1개는 재현할 수 없어 건너뛴다.)
 - JaCoCo로 커버리지를 측정하고 CI에서 PR마다 리포트를 남긴다.
 - 커버리지 목표: Service 계층 라인 80% 이상, 전체 라인 70% 이상.
   숫자를 맞추려고 의미 없는 테스트를 늘리지 않는다. 못 채운 부분은 이유를 기록한다.
@@ -33,7 +33,7 @@
 | 외부 연동 | OkHttp `MockWebServer` | 정상, 타임아웃, 잘못된 형식, 빈 응답, HTTP 오류 코드 |
 | 통합 | `@SpringBootTest`(H2 + `@Primary` 메모리 `CacheManager` + Mock LLM). 운영 `RedisCacheConfig`가 `cacheManager` 빈을 직접 만들어 `spring.cache.type=simple`만으로는 대체되지 않으므로 테스트 설정에서 `@Primary` 빈으로 덮는다 | 꼭 필요한 흐름 1~2개만 |
 
-공통 규칙: `@DisplayName`(한글), given/when/then 주석, 반복되는 테스트 데이터는 `fixture` 패키지로 분리.
+공통 규칙(새로 작성하는 테스트): `@DisplayName`(한글), given/when/then 주석, 반복되는 테스트 데이터는 `fixture` 패키지로 분리. 기존 테스트에는 `@DisplayName`만 추가한다 (§8 참고).
 
 ## 4. 테스트하기 쉽도록 바꾼 운영 코드 (사용자 승인 2026-12-09)
 
@@ -57,7 +57,7 @@
 
 ## 6. CI
 
-- `.github/workflows/ci.yml`: push와 PR마다 `./gradlew build` 실행 → JaCoCo HTML 리포트를 artifact로 업로드하고 PR Job Summary에 커버리지 표시.
+- `.github/workflows/ci.yml`: `main`·`develop` 브랜치로의 push와 PR마다 `./gradlew build` 실행 → JaCoCo HTML 리포트를 artifact로 업로드하고 PR Job Summary에 커버리지 표시.
 - main에 push되면 `cicirello/jacoco-badge-generator`가 `.github/badges/*.svg`를 만들어 커밋한다 (README 배지).
 
 ## 7. 범위 밖

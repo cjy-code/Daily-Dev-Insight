@@ -267,7 +267,7 @@ cd backend
 
 ## 12. 테스트
 
-외부 API·DB·캐시에 의존하지 않고 `./gradlew test` 한 번으로 **440개 테스트**가 실행됩니다 (로컬/CI 동일).
+외부 API·DB·캐시에 의존하지 않고 `./gradlew test` 한 번으로 **440개 테스트**가 실행됩니다. 단, `OPENAI_API_KEY` 환경 변수가 설정된 환경에서는 "API 키 없음" 테스트 1개를 건너뜁니다.
 
 ### 계층별 테스트 전략
 
@@ -279,9 +279,9 @@ cd backend
 | 외부 연동 | OkHttp MockWebServer | OpenAI·RSS·썸네일 다운로드의 정상 / 타임아웃 / 잘못된 응답(malformed JSON·XML) / 빈 응답 / 재시도, SSRF·XXE 차단 | 81 |
 | 통합 | `@SpringBootTest` + H2 + 메모리 캐시 + Mock LLM | 보안 필터 → Controller → Service → JPA가 실제로 연결되는지 (2~3개 시나리오만) | 3 |
 
-- 테스트 이름은 한글 `@DisplayName`, 본문은 given / when / then 구조로 작성했습니다.
+- 새로 작성한 테스트는 한글 `@DisplayName`과 given / when / then 구조로 작성했습니다. 기존 테스트에는 `@DisplayName`만 추가했습니다 (`DailyKnowledgeServiceTest`, `InsightCacheInvalidationRiskTest` 제외).
 - 반복되는 엔티티·응답 생성은 `fixture/`(`UserFixtures`, `ContentFixtures`, `OpenAiFixtures`, `RssFixtures`)로 분리했습니다.
-- **외부 API 격리:** OpenAI·RSS 클라이언트는 base URL과 타임아웃을 생성자로 주입받도록 되어 있어, 테스트에서는 로컬 MockWebServer 주소를 넘겨 실제 네트워크 호출 없이 응답 지연·오류·깨진 본문을 재현합니다. DB는 H2, Redis 캐시는 메모리 캐시로 대체해 테스트가 외부 인프라 없이 돌아갑니다.
+- **외부 API 격리:** OpenAI 클라이언트는 base URL과 타임아웃을 생성자로, RSS 클라이언트는 피드 URL과 타임아웃을 `crawlArticles()` 인자로 받습니다. 테스트에서는 여기에 로컬 MockWebServer 주소를 넘겨 실제 네트워크 호출 없이 응답 지연·오류·깨진 본문을 재현합니다. DB는 H2, Redis 캐시는 메모리 캐시로 대체해 테스트가 외부 인프라 없이 돌아갑니다.
 
 ### 실행 방법
 
@@ -293,7 +293,7 @@ sh scripts/coverage-summary.sh   # 계층별 커버리지 표 출력
 ```
 
 - HTML 리포트: `backend/build/reports/jacoco/test/html/index.html`
-- CI(GitHub Actions): 모든 PR에서 테스트·커버리지 검증을 실행하고, 계층별 커버리지를 Job Summary에 남기며 HTML 리포트를 `jacoco-report` 아티팩트로 올립니다. main에 반영되면 커버리지 배지를 자동 갱신합니다.
+- CI(GitHub Actions): `main`·`develop` 브랜치로의 push와 PR에서 테스트·커버리지 검증을 실행하고, 계층별 커버리지를 Job Summary에 남기며 HTML 리포트를 `jacoco-report` 아티팩트로 올립니다. main에 반영되면 커버리지 배지를 자동 갱신합니다.
 
 ### 커버리지 (JaCoCo, 2026-12-09 기준)
 
