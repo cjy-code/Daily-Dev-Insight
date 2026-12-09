@@ -4,6 +4,7 @@ import com.dailydevinsight.admin.dto.CrawlExecutionResult;
 import com.dailydevinsight.admin.dto.CrawlRunForm;
 import com.dailydevinsight.admin.entity.CrawlHistory;
 import com.dailydevinsight.entity.TechNews;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
@@ -39,6 +40,7 @@ class TechNewsCrawlingServiceTest {
      * @desc 정상 크롤링에서 수집과 썸네일 처리 후 저장을 위임하고 SUCCESS 이력을 기록하는지 검증합니다.
      */
     @Test
+    @DisplayName("정상 크롤링에서 수집과 썸네일 처리 후 저장을 위임하고 SUCCESS 이력을 기록한다")
     void executeManualCrawling_ShouldCollectEnrichPersistAndRecordSuccess() {
         TechNewsPersistenceService persistenceService = mock(TechNewsPersistenceService.class);
         CrawlHistoryService crawlHistoryService = mock(CrawlHistoryService.class);
@@ -88,6 +90,7 @@ class TechNewsCrawlingServiceTest {
      * @desc 수집 단계 예외 시 저장과 썸네일 처리를 시도하지 않고 FAILED 이력을 기록하는지 검증합니다.
      */
     @Test
+    @DisplayName("수집 단계 예외 시 저장과 썸네일 처리를 시도하지 않고 FAILED 이력을 기록한다")
     void executeManualCrawling_ShouldRecordFailureWhenCollectionFails() {
         TechNewsPersistenceService persistenceService = mock(TechNewsPersistenceService.class);
         CrawlHistoryService crawlHistoryService = mock(CrawlHistoryService.class);
@@ -119,6 +122,7 @@ class TechNewsCrawlingServiceTest {
      * @desc 이미 크롤링 중이면 SKIPPED 이력을 기록하고 수집과 저장을 실행하지 않는지 검증합니다.
      */
     @Test
+    @DisplayName("이미 크롤링 중이면 SKIPPED 이력을 기록하고 수집과 저장을 실행하지 않는다")
     void executeManualCrawling_ShouldRecordSkippedWhenCrawlingIsInProgress() throws Exception {
         TechNewsPersistenceService persistenceService = mock(TechNewsPersistenceService.class);
         CrawlHistoryService crawlHistoryService = mock(CrawlHistoryService.class);
@@ -153,6 +157,7 @@ class TechNewsCrawlingServiceTest {
      * @desc 수동 및 예약 실행 진입 메서드에 트랜잭션 애노테이션이 없는지 검증합니다.
      */
     @Test
+    @DisplayName("수동 및 예약 실행 진입 메서드에 트랜잭션 애노테이션이 없다")
     void crawlingEntryMethods_ShouldNotDeclareTransactional() throws Exception {
         Method manualMethod = TechNewsCrawlingService.class.getMethod("executeManualCrawling", CrawlRunForm.class);
         Method scheduledMethod = TechNewsCrawlingService.class.getMethod(

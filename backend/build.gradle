@@ -1,5 +1,6 @@
 plugins {
     id 'java'
+    id 'jacoco'
     id 'org.springframework.boot' version '3.2.0'
     id 'io.spring.dependency-management' version '1.1.4'
 }
@@ -37,8 +38,83 @@ dependencies {
     annotationProcessor 'org.projectlombok:lombok'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.security:spring-security-test'
+    testImplementation 'com.squareup.okhttp3:mockwebserver'
+    testRuntimeOnly 'com.h2database:h2'
 }
 
 tasks.named('test') {
     useJUnitPlatform()
+    finalizedBy tasks.named('jacocoTestReport')
+}
+
+jacoco {
+    toolVersion = '0.8.12'
+}
+
+// 비즈니스 로직이 없는 클래스는 커버리지 측정에서 제외한다.
+// Lombok 생성 코드(getter/builder 등)는 lombok.config의 addLombokGeneratedAnnotation으로 자동 제외된다.
+def jacocoExcludes = [
+        '**/DailyDevInsightApplication*',
+        '**/config/**',
+        '**/dto/**',
+        // 서비스 패키지 안에 있는 단순 데이터 홀더(record/값 객체)
+        '**/admin/service/*Data.class',
+        '**/admin/service/*Data$*.class',
+]
+
+def coverageClassDirectories = files(sourceSets.main.output.classesDirs.files.collect {
+    fileTree(dir: it, exclude: jacocoExcludes)
+})
+
+tasks.named('jacocoTestReport') {
+    dependsOn tasks.named('test')
+    classDirectories.setFrom(coverageClassDirectories)
+    reports {
+        xml.required = true
+        csv.required = true
+        html.required = true
+    }
+}
+
+// 커버리지 기준 (docs/02-design/features/test-strategy.md)
+// - 전체 라인 70% 이상
+// - Service 계층(service + admin.service) 라인 80% 이상
+tasks.named('jacocoTestCoverageVerification') {
+    dependsOn tasks.named('test')
+    classDirectories.setFrom(coverageClassDirectories)
+    violationRules {
+        rule {
+            element = 'BUNDLE'
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 0.70
+            }
+        }
+    }
+}
+
+def jacocoServiceCoverageVerification = tasks.register('jacocoServiceCoverageVerification', JacocoCoverageVerification) {
+    group = 'verification'
+    description = 'Service 계층(service, admin.service) 라인 커버리지가 80% 이상인지 확인합니다.'
+    dependsOn tasks.named('test')
+    executionData.setFrom(tasks.named('jacocoTestReport').map { it.executionData })
+    sourceDirectories.setFrom(sourceSets.main.allJava.srcDirs)
+    classDirectories.setFrom(files(sourceSets.main.output.classesDirs.files.collect {
+        fileTree(dir: it, include: ['**/dailydevinsight/service/**', '**/dailydevinsight/admin/service/**'], exclude: jacocoExcludes)
+    }))
+    violationRules {
+        rule {
+            element = 'BUNDLE'
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 0.80
+            }
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('jacocoTestCoverageVerification'), jacocoServiceCoverageVerification
 }

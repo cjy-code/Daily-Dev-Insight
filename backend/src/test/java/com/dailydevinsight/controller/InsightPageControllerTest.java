@@ -12,6 +12,7 @@ import com.dailydevinsight.service.InsightDetailService;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,6 +71,7 @@ public class InsightPageControllerTest {
     private UserDetailsService userDetailsService;
 
     @Test
+    @DisplayName("메인 화면을 렌더링한다")
     void index_ShouldRenderIndexView() throws Exception {
         DailyInsightResponseDTO response = DailyInsightResponseDTO.builder()
                 .date(LocalDate.of(2026, 4, 6))
@@ -102,6 +104,7 @@ public class InsightPageControllerTest {
      * @desc 미래 endDate 요청 시 서버에서 오늘 날짜로 보정하여 조회하는지 검증합니다.
      */
     @Test
+    @DisplayName("미래 endDate 요청 시 서버에서 오늘 날짜로 보정하여 조회한다")
     void index_ShouldClampFutureEndDateToToday() throws Exception {
         DailyInsightResponseDTO response = DailyInsightResponseDTO.builder()
                 .date(LocalDate.now())
@@ -131,6 +134,7 @@ public class InsightPageControllerTest {
     }
 
     @Test
+    @DisplayName("hello 화면을 렌더링한다")
     void hello_ShouldReturnHelloView() throws Exception {
         mockMvc.perform(get("/hello"))
                 .andExpect(status().isOk())
@@ -139,6 +143,7 @@ public class InsightPageControllerTest {
     }
 
     @Test
+    @DisplayName("인사이트 상세 화면을 렌더링한다")
     void insightDetail_ShouldRenderInsightDetailView() throws Exception {
         InsightDetailResponseDTO detail = InsightDetailResponseDTO.builder()
                 .type("knowledge")
@@ -167,6 +172,7 @@ public class InsightPageControllerTest {
      * @desc SSR 댓글 재귀 구조에 삭제 placeholder와 depth cap 클래스가 반영되는지 검증합니다.
      */
     @Test
+    @DisplayName("SSR 댓글 재귀 구조에 삭제 placeholder와 depth cap 클래스가 반영된다")
     void insightDetail_ShouldRenderRecursiveCommentTree() throws Exception {
         InsightCommentDTO commentTree = buildCommentTree(0, 5);
         InsightDetailResponseDTO detail = InsightDetailResponseDTO.builder()
@@ -223,6 +229,7 @@ public class InsightPageControllerTest {
      * @desc ??⑤㈇????瑜곷턄嶺뚯솘? ?브퀗??????브퀗????嶺뚯빘鍮? ????뗥윜諛멥늾? ??疫?true???熬곣뫀堉??濡ル츎嶺뚯솘? ?롪틵?嶺뚯빘鍮쒒뜮????덈펲.
      */
     @Test
+    @DisplayName("같은 세션에서 상세를 여러 번 열어도 조회수는 한 번만 증가한다")
     void insightDetail_ShouldIncreaseViewCountOnlyOncePerSession() throws Exception {
         InsightDetailResponseDTO detail = InsightDetailResponseDTO.builder()
                 .type("knowledge")

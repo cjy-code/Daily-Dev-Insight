@@ -489,9 +489,7 @@ public class TechNewsCrawlingService {
         }
 
         String fallbackOperator = normalizeKeywordMatchType(fallbackKeywordMatchType);
-        List<String> normalizedOperators = normalizeStringList(includeKeywordOperators).stream()
-                .map(operator -> operator.toUpperCase(Locale.ROOT))
-                .collect(Collectors.toList());
+        List<String> normalizedOperators = CrawlKeywordOperators.normalizeTokens(includeKeywordOperators);
 
         int requiredOperatorCount = normalizedKeywords.size();
         if (normalizedOperators.size() == requiredOperatorCount - 1) {

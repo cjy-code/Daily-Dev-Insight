@@ -15,6 +15,7 @@ import com.dailydevinsight.admin.service.AdminStatsData;
 import com.dailydevinsight.admin.entity.CrawlSchedule;
 import com.dailydevinsight.admin.entity.GenerationSchedule;
 import com.dailydevinsight.config.SecurityConfig;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -86,6 +87,7 @@ class AdminViewerAccessTest {
     private UserDetailsService userDetailsService;
 
     @Test
+    @DisplayName("ADMIN_VIEWER 대시보드는 읽기 전용 표시를 하고 회원 관리 메뉴를 숨긴다")
     void dashboard_ShouldRenderReadonlyWithoutMembersMenu() throws Exception {
         given(adminManagementService.getAdminStats()).willReturn(AdminStatsData.builder().build());
 
@@ -96,6 +98,7 @@ class AdminViewerAccessTest {
     }
 
     @Test
+    @DisplayName("ADMIN_VIEWER도 생성·크롤링 관리 화면은 조회할 수 있다")
     void generationAndCrawlingPages_ShouldRender() throws Exception {
         given(generationScheduleService.getOrCreateSchedule()).willReturn(GenerationSchedule.builder().build());
         given(crawlScheduleService.getOrCreateSchedule()).willReturn(CrawlSchedule.builder().build());
@@ -105,6 +108,7 @@ class AdminViewerAccessTest {
     }
 
     @Test
+    @DisplayName("ADMIN_VIEWER의 생성 작성 화면은 입력이 비활성화(inert)된다")
     void composePage_ShouldBeInert() throws Exception {
         mockMvc.perform(get("/admin/generation/compose")
                         .param("targetDate", "2026-12-02").param("category", "Backend")
@@ -114,6 +118,7 @@ class AdminViewerAccessTest {
     }
 
     @Test
+    @DisplayName("ADMIN_VIEWER는 회원 관리 화면에 접근할 수 없다")
     void members_ShouldBeForbidden() throws Exception {
         mockMvc.perform(get("/admin/members")).andExpect(status().isForbidden());
         verifyNoInteractions(adminManagementService);
@@ -127,6 +132,7 @@ class AdminViewerAccessTest {
             "/admin/crawling/presets", "/admin/prompts", "/admin/posts/knowledge/1/delete",
             "/admin/posts/news/1/update", "/admin/future-mutation"
     })
+    @DisplayName("ADMIN_VIEWER의 모든 관리자 POST 요청은 403으로 막히고 서비스가 호출되지 않는다")
     void post_ShouldBeForbidden(String path) throws Exception {
         mockMvc.perform(post(path).with(csrf())).andExpect(status().isForbidden());
         verifyNoInteractions(adminManagementService, dailyKnowledgeGenerationService, weeklyAiInsightService,
@@ -135,6 +141,7 @@ class AdminViewerAccessTest {
     }
 
     @Test
+    @DisplayName("ADMIN_VIEWER의 JSON POST 요청은 READ_ONLY_ACCOUNT 오류 JSON으로 403 응답한다")
     void jsonPost_ShouldReturnJson403() throws Exception {
         mockMvc.perform(post("/admin/generate/preview").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{}"))
