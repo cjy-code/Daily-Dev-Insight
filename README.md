@@ -1,5 +1,9 @@
 # Daily Dev Insight
 
+[![CI](https://github.com/cjy-code/Daily-Dev-Insight/actions/workflows/ci.yml/badge.svg)](https://github.com/cjy-code/Daily-Dev-Insight/actions/workflows/ci.yml)
+![Coverage](.github/badges/jacoco.svg)
+![Branches](.github/badges/branches.svg)
+
 RSS로 개발자 뉴스를 수집하고, OpenAI API로 일일 지식과 일간 AI 트렌드를 생성해
 관리자 CMS와 사용자 화면에 제공하는 Spring Boot + Thymeleaf 서비스입니다.
 
@@ -249,6 +253,8 @@ cd backend
 - `OPENAI_BASE_URL` (default: `https://api.openai.com`)
 - `OPENAI_MODEL` (default: `gpt-4.1-mini`)
 - `OPENAI_API_KEY`
+- `OPENAI_CONNECT_TIMEOUT` (default: `10s`)
+- `OPENAI_READ_TIMEOUT` (default: `120s`)
 - `CRAWLER_USER_AGENT` (default: `DailyDevInsightBot/1.0`)
 - `CRAWLER_THUMBNAIL_UPLOAD_DIR` (default: `./uploads`)
 
@@ -261,10 +267,52 @@ cd backend
 
 ## 12. 테스트
 
-```powershell
+외부 API·DB·캐시에 의존하지 않고 `./gradlew test` 한 번으로 **440개 테스트**가 실행됩니다 (로컬/CI 동일).
+
+### 계층별 테스트 전략
+
+| 계층 | 도구 | 무엇을 검증하나 | 테스트 수 |
+|------|------|----------------|-----------|
+| Service / 도메인 로직 | JUnit5 + Mockito + AssertJ | 비즈니스 규칙, 경계값(빈 목록·null·최대치), 예외 분기, 캐시 무효화 호출 | 197 |
+| Controller | `@WebMvcTest` + MockMvc + Spring Security Test | 정상 응답, 입력 검증 실패(잘못된 날짜·JSON·누락 파라미터 → 400), 서비스 예외 → HTTP 상태 매핑, CSRF·권한(ADMIN / ADMIN_VIEWER / USER) | 133 |
+| Repository | `@DataJpaTest` + H2 | 직접 작성한 `@Query` 전부(집계·벌크 UPDATE·coalesce), 정렬·경계일 포함 여부 | 26 |
+| 외부 연동 | OkHttp MockWebServer | OpenAI·RSS·썸네일 다운로드의 정상 / 타임아웃 / 잘못된 응답(malformed JSON·XML) / 빈 응답 / 재시도, SSRF·XXE 차단 | 81 |
+| 통합 | `@SpringBootTest` + H2 + 메모리 캐시 + Mock LLM | 보안 필터 → Controller → Service → JPA가 실제로 연결되는지 (2~3개 시나리오만) | 3 |
+
+- 테스트 이름은 한글 `@DisplayName`, 본문은 given / when / then 구조로 작성했습니다.
+- 반복되는 엔티티·응답 생성은 `fixture/`(`UserFixtures`, `ContentFixtures`, `OpenAiFixtures`, `RssFixtures`)로 분리했습니다.
+- **외부 API 격리:** OpenAI·RSS 클라이언트는 base URL과 타임아웃을 생성자로 주입받도록 되어 있어, 테스트에서는 로컬 MockWebServer 주소를 넘겨 실제 네트워크 호출 없이 응답 지연·오류·깨진 본문을 재현합니다. DB는 H2, Redis 캐시는 메모리 캐시로 대체해 테스트가 외부 인프라 없이 돌아갑니다.
+
+### 실행 방법
+
+```bash
 cd backend
-.\gradlew.bat test
+./gradlew test     # 테스트 + JaCoCo 리포트 생성
+./gradlew check    # 테스트 + 커버리지 기준 검증 (전체 라인 70%, Service 라인 80% 미만이면 실패)
+sh scripts/coverage-summary.sh   # 계층별 커버리지 표 출력
 ```
+
+- HTML 리포트: `backend/build/reports/jacoco/test/html/index.html`
+- CI(GitHub Actions): 모든 PR에서 테스트·커버리지 검증을 실행하고, 계층별 커버리지를 Job Summary에 남기며 HTML 리포트를 `jacoco-report` 아티팩트로 올립니다. main에 반영되면 커버리지 배지를 자동 갱신합니다.
+
+### 커버리지 (JaCoCo, 2026-12-09 기준)
+
+| 계층 | 라인 | 브랜치 |
+|------|------|--------|
+| Controller | 95.1% | 76.2% |
+| Service | 81.1% | 66.9% |
+| Entity | 61.8% | 20.0% |
+| **전체** | **82.4%** | **67.1%** |
+
+- 측정 제외: `config/`, `dto/`, `DailyDevInsightApplication`, Lombok 생성 코드(getter/builder 등)
+- 상단 배지는 main 브랜치 CI가 JaCoCo instruction(바이트코드 명령어) 기준으로 생성하므로 위 라인 수치와 조금 다를 수 있습니다. (main 첫 반영 전에는 표시되지 않습니다)
+- Repository는 Spring Data 인터페이스라 JaCoCo가 측정할 클래스가 없습니다. 대신 `@DataJpaTest`로 쿼리를 직접 검증합니다.
+- Service에서 남은 미커버 구간은 `DailyKnowledgeGenerationService`(미리보기 이미지 재생성, 생성 실패 이력 저장)와 `AdminManagementService`(대시보드·통계 집계, 테크 뉴스 수정·썸네일 교체)에 몰려 있습니다. 다음 보강 대상으로 두고, 수치만 올리기 위한 테스트는 넣지 않았습니다.
+
+### 테스트로 발견해 수정한 문제
+
+- **크롤링 키워드 조건 오류:** 키워드별 연산자 목록에 중복 제거가 적용되어 `A AND B AND C`가 `A OR B OR C`로 필터링되던 버그 (수동 크롤링·예약 크롤링·조건 프리셋 세 곳)
+- **OpenAI 401 오류 원인 누락:** 기본 `HttpURLConnection`이 401 응답 본문을 버려 `invalid_api_key` 대신 `http_401`만 기록되던 문제 → JDK `HttpClient` 기반으로 교체하면서 연결/응답 타임아웃(기본 10s / 120s)도 함께 설정
 
 ## 13. 문서
 
@@ -288,6 +336,10 @@ cd backend
 - 크롤링 중복 방지가 다중 인스턴스 환경을 고려하지 않았습니다. ([crawling-security-hardening.md §4](docs/02-design/features/crawling-security-hardening.md))
 - SSRF 방어 적용 후에도 DNS 리바인딩(TOCTOU) 잔여 위험이 남아 있습니다. (위 문서 동일)
 - 실제 부하 테스트는 아직 실시하지 않았습니다.
-- LLM 호출의 타임아웃/재시도, 프롬프트 인젝션 방어는 아직 구현되지 않았습니다.
+- LLM 호출의 재시도와 프롬프트 인젝션 방어는 아직 구현되지 않았습니다. (연결/응답 타임아웃은 `OPENAI_CONNECT_TIMEOUT`, `OPENAI_READ_TIMEOUT`으로 설정)
+- 테스트 작성 중 확인한 미수정 이슈:
+  - 크롤링 뉴스 썸네일 다운로드(`NewsThumbnailStorageService`)에는 RSS 수집과 달리 SSRF 주소 검증이 없고, 5MB 초과로 중단되면 일부만 받은 파일이 남습니다.
+  - OpenAI 이미지 URL 다운로드(`OpenAiImageGenerationClient`)는 `URL.openStream()`을 써서 타임아웃이 없습니다.
+  - `InsightDetailService`의 일부 한글 오류 메시지(401 등)와 기본 작성자명이 인코딩 깨진 상태로 저장되어 있습니다.
 - 오늘의 개발 트렌드 수동 생성 저장 시 트렌드 스냅샷이 아닌 참조 ID만 보존되어, 미리보기~저장 사이 트렌드가 재생성되면 근거가 어긋나는 좁은 race window가 있습니다. ([daily-trend-insight.md §13](docs/02-design/features/daily-trend-insight.md))
 - 그 외 알려진 이슈는 `docs/03-analysis/full-documentation-initiative-code-findings.md`의 findings 백로그를 참고하세요.
