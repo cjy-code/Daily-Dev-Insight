@@ -20,6 +20,7 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Base64;
@@ -51,9 +52,11 @@ public class OpenAiImageGenerationClient implements ImageGenerationClient {
             @Value("${openai.api-key:}") String apiKey,
             @Value("${openai.base-url:https://api.openai.com}") String baseUrl,
             @Value("${openai.image-model:gpt-image-2}") String imageModel,
-            @Value("${crawler.thumbnail-upload-dir:./uploads}") String thumbnailUploadDirectory
+            @Value("${crawler.thumbnail-upload-dir:./uploads}") String thumbnailUploadDirectory,
+            @Value("${openai.connect-timeout:10s}") Duration connectTimeout,
+            @Value("${openai.read-timeout:120s}") Duration readTimeout
     ) {
-        this.restTemplate = new RestTemplate();
+        this.restTemplate = OpenAiRestTemplates.withTimeouts(connectTimeout, readTimeout);
         this.objectMapper = objectMapper;
         this.apiKey = apiKey;
         this.baseUrl = baseUrl;
