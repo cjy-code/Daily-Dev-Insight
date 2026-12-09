@@ -2,6 +2,7 @@ package com.dailydevinsight.service;
 
 import com.dailydevinsight.entity.TechNews;
 import com.dailydevinsight.repository.TechNewsRepository;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -21,6 +22,7 @@ class TechNewsServiceTest {
      * @desc 최근 2일 데이터가 6건 이상이면 3일 fallback 없이 2일 조회 결과를 반환하는지 검증합니다.
      */
     @Test
+    @DisplayName("최근 2일 데이터가 6건 이상이면 3일 fallback 없이 2일 조회 결과를 반환한다")
     void findNewsByDate_ShouldReturnRecentTwoDaysWhenEnoughData() {
         TechNewsRepository repository = mock(TechNewsRepository.class);
         TechNewsService service = new TechNewsService(repository);
@@ -51,6 +53,7 @@ class TechNewsServiceTest {
      * @desc 최근 2일 데이터가 부족하면 3일 fallback을 수행하고 URL 중복을 제거하는지 검증합니다.
      */
     @Test
+    @DisplayName("최근 2일 데이터가 부족하면 3일 fallback을 수행하고 URL 중복을 제거한다")
     void findNewsByDate_ShouldFallbackToThreeDaysAndDeduplicateByUrl() {
         TechNewsRepository repository = mock(TechNewsRepository.class);
         TechNewsService service = new TechNewsService(repository);

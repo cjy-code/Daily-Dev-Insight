@@ -2,6 +2,7 @@ package com.dailydevinsight.admin.service;
 
 import com.dailydevinsight.admin.dto.CrawlExecutionResult;
 import com.dailydevinsight.admin.entity.CrawlSchedule;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -20,6 +21,7 @@ class ScheduledCrawlingExecutorTest {
      * @desc 예약 크롤링 성공 시 실행 시각을 기록하는 기존 동작을 검증합니다.
      */
     @Test
+    @DisplayName("예약 크롤링 성공 시 실행 시각을 기록하는 기존 동작을 검증한다")
     void executeScheduledCrawling_ShouldMarkExecutedWhenSuccessful() {
         CrawlScheduleService crawlScheduleService = mock(CrawlScheduleService.class);
         TechNewsCrawlingService techNewsCrawlingService = mock(TechNewsCrawlingService.class);
@@ -43,6 +45,7 @@ class ScheduledCrawlingExecutorTest {
      * @desc 예약 크롤링 실패 또는 스킵 결과에도 실행 시각을 기록하는지 검증합니다.
      */
     @Test
+    @DisplayName("예약 크롤링 실패 또는 스킵 결과에도 실행 시각을 기록한다")
     void executeScheduledCrawling_ShouldMarkExecutedWhenFailedOrSkipped() {
         CrawlScheduleService crawlScheduleService = mock(CrawlScheduleService.class);
         TechNewsCrawlingService techNewsCrawlingService = mock(TechNewsCrawlingService.class);

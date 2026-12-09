@@ -6,6 +6,7 @@ import com.dailydevinsight.entity.TechNews;
 import com.dailydevinsight.entity.WeeklyAiInsight;
 import com.dailydevinsight.repository.TechNewsRepository;
 import com.dailydevinsight.repository.WeeklyAiInsightRepository;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -29,6 +30,7 @@ class WeeklyAiInsightServiceTest {
      * @desc 최근 7일 테크 뉴스 기반 주간 AI 인사이트를 새로 생성하는지 검증합니다.
      */
     @Test
+    @DisplayName("최근 7일 테크 뉴스 기반 주간 AI 인사이트를 새로 생성한다")
     void generateWeeklyInsight_ShouldCreateFromRecentTechNews() {
         TechNewsRepository techNewsRepository = mock(TechNewsRepository.class);
         WeeklyAiInsightRepository weeklyAiInsightRepository = mock(WeeklyAiInsightRepository.class);
@@ -73,6 +75,7 @@ class WeeklyAiInsightServiceTest {
      * @desc 기존 주간 AI 인사이트가 있으면 같은 기간 데이터를 갱신하는지 검증합니다.
      */
     @Test
+    @DisplayName("기존 주간 AI 인사이트가 있으면 같은 기간 데이터를 갱신한다")
     void generateWeeklyInsight_ShouldUpdateExistingPeriod() {
         TechNewsRepository techNewsRepository = mock(TechNewsRepository.class);
         WeeklyAiInsightRepository weeklyAiInsightRepository = mock(WeeklyAiInsightRepository.class);
@@ -112,6 +115,7 @@ class WeeklyAiInsightServiceTest {
      * @desc 주간 AI 인사이트 사용자 노출 여부를 반전하는지 검증합니다.
      */
     @Test
+    @DisplayName("주간 AI 인사이트 사용자 노출 여부를 반전한다")
     void toggleVisible_ShouldReverseVisibleState() {
         WeeklyAiInsightRepository weeklyAiInsightRepository = mock(WeeklyAiInsightRepository.class);
         WeeklyAiInsightService service = new WeeklyAiInsightService(
