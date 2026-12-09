@@ -1,5 +1,6 @@
 plugins {
     id 'java'
+    id 'jacoco'
     id 'org.springframework.boot' version '3.2.0'
     id 'io.spring.dependency-management' version '1.1.4'
 }
@@ -37,8 +38,40 @@ dependencies {
     annotationProcessor 'org.projectlombok:lombok'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.security:spring-security-test'
+    testImplementation 'com.squareup.okhttp3:mockwebserver'
+    testRuntimeOnly 'com.h2database:h2'
 }
 
 tasks.named('test') {
     useJUnitPlatform()
+    finalizedBy tasks.named('jacocoTestReport')
+}
+
+jacoco {
+    toolVersion = '0.8.12'
+}
+
+// 비즈니스 로직이 없는 클래스는 커버리지 측정에서 제외한다.
+// Lombok 생성 코드(getter/builder 등)는 lombok.config의 addLombokGeneratedAnnotation으로 자동 제외된다.
+def jacocoExcludes = [
+        '**/DailyDevInsightApplication*',
+        '**/config/**',
+        '**/dto/**',
+        // 서비스 패키지 안에 있는 단순 데이터 홀더(record/값 객체)
+        '**/admin/service/*Data.class',
+        '**/admin/service/*Data$*.class',
+]
+
+def coverageClassDirectories = files(sourceSets.main.output.classesDirs.files.collect {
+    fileTree(dir: it, exclude: jacocoExcludes)
+})
+
+tasks.named('jacocoTestReport') {
+    dependsOn tasks.named('test')
+    classDirectories.setFrom(coverageClassDirectories)
+    reports {
+        xml.required = true
+        csv.required = true
+        html.required = true
+    }
 }
