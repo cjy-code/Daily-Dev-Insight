@@ -14,9 +14,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
-import java.net.InetAddress;
 import java.net.URI;
-import java.net.UnknownHostException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -44,15 +42,18 @@ public class RssNewsCrawlerClient implements NewsCrawlerClient {
     private static final Pattern IMAGE_SRC_PATTERN = Pattern.compile("<img[^>]*src=[\"']([^\"']+)[\"'][^>]*>", Pattern.CASE_INSENSITIVE);
 
     private final String userAgent;
+    private final CrawlUrlValidator crawlUrlValidator;
 
     /**
      * @date 2026-04-17
-     * @desc RSS 요청 시 사용할 HTTP User-Agent 값을 초기화합니다.
+     * @desc RSS 요청 시 사용할 HTTP User-Agent 값과 SSRF URL 검증기를 초기화합니다.
      */
     public RssNewsCrawlerClient(
-            @Value("${crawler.user-agent:DailyDevInsightBot/1.0}") String userAgent
+            @Value("${crawler.user-agent:DailyDevInsightBot/1.0}") String userAgent,
+            CrawlUrlValidator crawlUrlValidator
     ) {
         this.userAgent = userAgent;
+        this.crawlUrlValidator = crawlUrlValidator;
     }
 
     /**
@@ -74,7 +75,7 @@ public class RssNewsCrawlerClient implements NewsCrawlerClient {
         int validatedReadTimeoutSeconds = normalizeTimeoutSeconds(readTimeoutSeconds);
         int validatedRetryCount = normalizeRetryCount(retryCount);
 
-        validateSourceUrl(sourceUrl);
+        crawlUrlValidator.validate(sourceUrl);
 
         try {
             Document document = fetchRssDocumentWithRetry(
@@ -185,7 +186,7 @@ public class RssNewsCrawlerClient implements NewsCrawlerClient {
             int connectTimeoutSeconds,
             int readTimeoutSeconds
     ) throws Exception {
-        validateSourceUrl(articleUrl);
+        crawlUrlValidator.validate(articleUrl);
 
         String currentUrl = articleUrl;
         int redirectCount = 0;
@@ -206,7 +207,7 @@ public class RssNewsCrawlerClient implements NewsCrawlerClient {
                         throw new IllegalStateException("상세 페이지 리다이렉트 허용 횟수를 초과했습니다.");
                     }
                     String redirectUrl = resolveRedirectUrl(currentUrl, connection.getHeaderField("Location"));
-                    validateSourceUrl(redirectUrl);
+                    crawlUrlValidator.validate(redirectUrl);
                     currentUrl = redirectUrl;
                     redirectCount++;
                     continue;
@@ -262,7 +263,7 @@ public class RssNewsCrawlerClient implements NewsCrawlerClient {
                         throw new IllegalStateException("RSS 리다이렉트 허용 횟수를 초과했습니다.");
                     }
                     String redirectUrl = resolveRedirectUrl(currentUrl, connection.getHeaderField("Location"));
-                    validateSourceUrl(redirectUrl);
+                    crawlUrlValidator.validate(redirectUrl);
                     currentUrl = redirectUrl;
                     redirectCount++;
                     continue;
@@ -287,43 +288,6 @@ public class RssNewsCrawlerClient implements NewsCrawlerClient {
             } finally {
                 connection.disconnect();
             }
-        }
-    }
-
-    /**
-     * @date 2026-08-10
-     * @desc 입력 URL의 프로토콜과 호스트 IP가 외부 HTTP/HTTPS 주소인지 검증합니다.
-     */
-    private void validateSourceUrl(String sourceUrl) {
-        if (sourceUrl == null || sourceUrl.isBlank()) {
-            throw new IllegalArgumentException("소스 URL이 비어 있습니다.");
-        }
-        URI uri = URI.create(sourceUrl.trim());
-        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
-        if (!"http".equals(scheme) && !"https".equals(scheme)) {
-            throw new IllegalArgumentException("소스 URL은 http 또는 https만 허용됩니다.");
-        }
-
-        String host = uri.getHost();
-        if (host == null || host.isBlank()) {
-            throw new IllegalArgumentException("소스 URL의 호스트가 올바르지 않습니다.");
-        }
-
-        try {
-            InetAddress[] addresses = InetAddress.getAllByName(host);
-            for (InetAddress address : addresses) {
-                if (address.isLoopbackAddress()
-                        || address.isLinkLocalAddress()
-                        || address.isSiteLocalAddress()
-                        || address.isAnyLocalAddress()
-                        || address.isMulticastAddress()) {
-                    throw new IllegalArgumentException(
-                            "내부망 또는 예약된 주소로의 요청은 허용하지 않습니다: " + host
-                    );
-                }
-            }
-        } catch (UnknownHostException exception) {
-            throw new IllegalArgumentException("소스 URL의 호스트를 확인할 수 없습니다: " + host, exception);
         }
     }
 
