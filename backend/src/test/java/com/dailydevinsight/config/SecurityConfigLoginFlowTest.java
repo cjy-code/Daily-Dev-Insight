@@ -2,6 +2,7 @@ package com.dailydevinsight.config;
 
 import com.dailydevinsight.controller.LoginController;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -79,6 +80,7 @@ class SecurityConfigLoginFlowTest {
      * @desc 사용자 로그인 페이지에서는 USER 권한 계정 로그인만 허용되어 메인 페이지로 이동합니다.
      */
     @Test
+    @DisplayName("사용자 로그인 페이지에서는 USER 권한 계정 로그인만 허용되어 메인 페이지로 이동한다")
     void userLogin_WithUserRole_ShouldRedirectToIndex() throws Exception {
         mockMvc.perform(formLogin("/login").user("user").password("pw"))
                 .andExpect(status().is3xxRedirection())
@@ -91,6 +93,7 @@ class SecurityConfigLoginFlowTest {
      * @desc 사용자 로그인 페이지에서 ADMIN 권한 계정 로그인 시 에러 페이지로 되돌리고 인증을 유지하지 않습니다.
      */
     @Test
+    @DisplayName("사용자 로그인 페이지에서 ADMIN 권한 계정 로그인 시 에러 페이지로 되돌리고 인증을 유지하지 않는다")
     void userLogin_WithAdminRole_ShouldRedirectToUserLoginError() throws Exception {
         mockMvc.perform(formLogin("/login").user("admin").password("pw"))
                 .andExpect(status().is3xxRedirection())
@@ -103,6 +106,7 @@ class SecurityConfigLoginFlowTest {
      * @desc 관리자 로그인 페이지에서는 ADMIN 권한 계정 로그인만 허용되어 관리자 메인으로 이동합니다.
      */
     @Test
+    @DisplayName("관리자 로그인 페이지에서는 ADMIN 권한 계정 로그인만 허용되어 관리자 메인으로 이동한다")
     void adminLogin_WithAdminRole_ShouldRedirectToAdminRoot() throws Exception {
         mockMvc.perform(formLogin("/admin/login").user("admin").password("pw"))
                 .andExpect(status().is3xxRedirection())
@@ -115,6 +119,7 @@ class SecurityConfigLoginFlowTest {
      * @desc 관리자 로그인 페이지에서 USER 권한 계정 로그인 시 에러 페이지로 되돌리고 인증을 유지하지 않습니다.
      */
     @Test
+    @DisplayName("관리자 로그인 페이지에서 USER 권한 계정 로그인 시 에러 페이지로 되돌리고 인증을 유지하지 않는다")
     void adminLogin_WithUserRole_ShouldRedirectToAdminLoginError() throws Exception {
         mockMvc.perform(formLogin("/admin/login").user("user").password("pw"))
                 .andExpect(status().is3xxRedirection())
@@ -123,6 +128,7 @@ class SecurityConfigLoginFlowTest {
     }
 
     @Test
+    @DisplayName("관리자 로그인 페이지에서 ADMIN_VIEWER 계정은 관리자 메인으로 이동한다")
     void adminLogin_WithViewerRole_ShouldRedirectToAdminRoot() throws Exception {
         mockMvc.perform(formLogin("/admin/login").user("viewer").password("pw"))
                 .andExpect(redirectedUrl("/admin"))
@@ -130,6 +136,7 @@ class SecurityConfigLoginFlowTest {
     }
 
     @Test
+    @DisplayName("사용자 로그인 페이지에서 ADMIN_VIEWER 계정 로그인은 거부된다")
     void userLogin_WithViewerRole_ShouldBeRejected() throws Exception {
         mockMvc.perform(formLogin("/login").user("viewer").password("pw"))
                 .andExpect(redirectedUrl("/login?error"))

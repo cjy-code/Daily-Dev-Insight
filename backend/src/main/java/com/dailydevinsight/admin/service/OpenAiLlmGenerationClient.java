@@ -18,6 +18,7 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.ResourceAccessException;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -46,9 +47,11 @@ public class OpenAiLlmGenerationClient implements LlmGenerationClient {
             ObjectMapper objectMapper,
             @Value("${openai.api-key:}") String apiKey,
             @Value("${openai.model:gpt-4.1-mini}") String model,
-            @Value("${openai.base-url:https://api.openai.com}") String baseUrl
+            @Value("${openai.base-url:https://api.openai.com}") String baseUrl,
+            @Value("${openai.connect-timeout:10s}") Duration connectTimeout,
+            @Value("${openai.read-timeout:120s}") Duration readTimeout
     ) {
-        this.restTemplate = new RestTemplate();
+        this.restTemplate = OpenAiRestTemplates.withTimeouts(connectTimeout, readTimeout);
         this.objectMapper = objectMapper;
         this.configuredApiKey = apiKey;
         this.model = model;

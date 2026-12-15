@@ -13,6 +13,7 @@ import com.dailydevinsight.entity.DailyKnowledge;
 import com.dailydevinsight.entity.DailyTrendInsight;
 import com.dailydevinsight.repository.DailyKnowledgeRepository;
 import com.dailydevinsight.repository.DailyTrendInsightRepository;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.ObjectProvider;
@@ -38,6 +39,7 @@ class DailyKnowledgeGenerationServiceTest {
      * @desc 예약 설정이 중복 비허용일 때 동일 날짜 데이터가 있으면 SKIPPED 이력으로 종료되는지 검증합니다.
      */
     @Test
+    @DisplayName("예약 설정이 중복 비허용일 때 동일 날짜 데이터가 있으면 SKIPPED 이력으로 종료된다")
     void executeScheduledGeneration_ShouldSkipWhenDuplicateIsNotAllowed() {
         PromptTemplateService promptTemplateService = mock(PromptTemplateService.class);
         GenerationScheduleService generationScheduleService = mock(GenerationScheduleService.class);
@@ -82,6 +84,7 @@ class DailyKnowledgeGenerationServiceTest {
      * @desc 예약 설정이 중복 허용일 때 동일 날짜 데이터가 있어도 신규 생성을 수행하는지 검증합니다.
      */
     @Test
+    @DisplayName("예약 설정이 중복 허용일 때 동일 날짜 데이터가 있어도 신규 생성을 수행한다")
     void executeScheduledGeneration_ShouldCreateWhenDuplicateIsAllowed() {
         PromptTemplateService promptTemplateService = mock(PromptTemplateService.class);
         GenerationScheduleService generationScheduleService = mock(GenerationScheduleService.class);
@@ -132,6 +135,7 @@ class DailyKnowledgeGenerationServiceTest {
      * @desc 기준일 트렌드가 있으면 예약 지식 생성 프롬프트 말미에 트렌드 블록을 추가하는지 검증합니다.
      */
     @Test
+    @DisplayName("기준일 트렌드가 있으면 예약 지식 생성 프롬프트 말미에 트렌드 블록을 추가한다")
     void executeScheduledGeneration_ShouldAppendDailyTrendContext() {
         TestFixture fixture = createFixture();
         LocalDate targetDate = LocalDate.of(2026, 8, 13);
@@ -164,6 +168,7 @@ class DailyKnowledgeGenerationServiceTest {
      * @desc 기준일 트렌드가 없으면 기존 렌더링 프롬프트를 변경하지 않고 LLM을 호출하는지 검증합니다.
      */
     @Test
+    @DisplayName("기준일 트렌드가 없으면 기존 렌더링 프롬프트를 변경하지 않고 LLM을 호출한다")
     void executeScheduledGeneration_ShouldKeepPromptWhenDailyTrendIsMissing() {
         TestFixture fixture = createFixture();
         LocalDate targetDate = LocalDate.of(2026, 8, 13);
@@ -193,6 +198,7 @@ class DailyKnowledgeGenerationServiceTest {
      * @desc 템플릿의 dailyTrend 변수가 있으면 해당 위치를 트렌드 블록으로 치환하는지 검증합니다.
      */
     @Test
+    @DisplayName("템플릿의 dailyTrend 변수가 있으면 해당 위치를 트렌드 블록으로 치환한다")
     void executeScheduledGeneration_ShouldReplaceDailyTrendPlaceholder() {
         TestFixture fixture = createFixture();
         LocalDate targetDate = LocalDate.of(2026, 8, 13);
@@ -223,6 +229,7 @@ class DailyKnowledgeGenerationServiceTest {
      * @desc 수동 미리보기 응답에 서버가 조회한 트렌드 ID와 키워드, 요약을 포함하는지 검증합니다.
      */
     @Test
+    @DisplayName("수동 미리보기 응답에 서버가 조회한 트렌드 ID와 키워드, 요약을 포함한다")
     void previewManualGeneration_ShouldReturnDailyTrendMetadata() {
         TestFixture fixture = createFixture();
         LocalDate targetDate = LocalDate.of(2026, 8, 13);
@@ -248,6 +255,7 @@ class DailyKnowledgeGenerationServiceTest {
      * @desc 수동 저장 시 미리보기 요청의 트렌드 ID를 재조회 없이 생성 이력에 저장하는지 검증합니다.
      */
     @Test
+    @DisplayName("수동 저장 시 미리보기 요청의 트렌드 ID를 재조회 없이 생성 이력에 저장한다")
     void saveManualGenerationFromPreview_ShouldPersistRequestedDailyTrendIdWithoutReload() {
         TestFixture fixture = createFixture();
         LocalDate targetDate = LocalDate.of(2026, 8, 13);

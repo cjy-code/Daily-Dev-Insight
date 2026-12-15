@@ -12,6 +12,7 @@ import com.dailydevinsight.repository.InsightLikeRepository;
 import com.dailydevinsight.repository.TechNewsRepository;
 import com.dailydevinsight.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -94,6 +95,7 @@ class InsightDetailServiceTest {
      * @desc 부모가 이미 대댓글인 경우에도 다음 단계 댓글이 정상 저장되는지 검증합니다.
      */
     @Test
+    @DisplayName("부모가 이미 대댓글인 경우에도 다음 단계 댓글이 정상 저장된다")
     void addComment_ShouldAllowThirdLevelReply() {
         InsightComment secondLevelComment = buildComment(30L, 2L, 20L, 0, "2단계 댓글");
         given(insightCommentRepository.findById(30L)).willReturn(Optional.of(secondLevelComment));
@@ -110,6 +112,7 @@ class InsightDetailServiceTest {
      * @desc 삭제된 placeholder 댓글에도 답글을 등록할 수 있는지 검증합니다.
      */
     @Test
+    @DisplayName("삭제된 placeholder 댓글에도 답글을 등록할 수 있다")
     void addComment_ShouldAllowReplyToDeletedParent() {
         InsightComment deletedParent = buildComment(10L, 2L, null, 1, "노출되면 안 되는 원문");
         given(insightCommentRepository.findById(10L)).willReturn(Optional.of(deletedParent));
@@ -126,6 +129,7 @@ class InsightDetailServiceTest {
      * @desc 삭제 댓글의 원문과 작성자를 숨기면서 자식 위치와 삭제 leaf를 유지하는지 검증합니다.
      */
     @Test
+    @DisplayName("삭제 댓글의 원문과 작성자를 숨기면서 자식 위치와 삭제 leaf를 유지한다")
     void getEngagementOnly_ShouldKeepDeletedCommentsAsPlaceholders() {
         InsightComment deletedParent = buildComment(10L, 99L, null, 1, "부모 비밀 원문");
         InsightComment activeChild = buildComment(11L, 2L, 10L, 0, "자식 댓글");

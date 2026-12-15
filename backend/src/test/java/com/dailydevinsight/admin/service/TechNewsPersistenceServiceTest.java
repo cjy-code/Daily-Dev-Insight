@@ -2,6 +2,7 @@ package com.dailydevinsight.admin.service;
 
 import com.dailydevinsight.entity.TechNews;
 import com.dailydevinsight.repository.TechNewsRepository;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.aop.framework.ProxyFactory;
@@ -31,6 +32,7 @@ class TechNewsPersistenceServiceTest {
      * @desc 기존 URL과 동일 실행 내 중복 URL을 제거하고 다음 ID부터 저장하는지 검증합니다.
      */
     @Test
+    @DisplayName("기존 URL과 동일 실행 내 중복 URL을 제거하고 다음 ID부터 저장한다")
     void persistArticles_ShouldRemoveDuplicatesAndAssignIds() {
         TechNewsRepository techNewsRepository = mock(TechNewsRepository.class);
         TechNewsPersistenceService service = new TechNewsPersistenceService(techNewsRepository);
@@ -73,6 +75,7 @@ class TechNewsPersistenceServiceTest {
      * @desc 저장 중 예외가 발생하면 트랜잭션이 커밋되지 않고 롤백되는지 검증합니다.
      */
     @Test
+    @DisplayName("저장 중 예외가 발생하면 트랜잭션이 커밋되지 않고 롤백된다")
     void persistArticles_ShouldRollbackWhenSaveFails() {
         TechNewsRepository techNewsRepository = mock(TechNewsRepository.class);
         TechNewsPersistenceService targetService = new TechNewsPersistenceService(techNewsRepository);

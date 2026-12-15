@@ -7,6 +7,7 @@ import com.dailydevinsight.repository.InsightBookmarkRepository;
 import com.dailydevinsight.repository.TechNewsRepository;
 import com.dailydevinsight.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
@@ -65,6 +66,7 @@ class AdminManagementServiceTest {
      * @desc 일일 지식 썸네일 업로드 시 공개 경로가 저장되는지 검증합니다.
      */
     @Test
+    @DisplayName("일일 지식 썸네일 업로드 시 공개 경로가 저장된다")
     void updateKnowledgeThumbnail_ShouldSavePublicPath() {
         DailyKnowledge originalPost = createKnowledge(24L, "/uploads/knowledge/20260421/old.png");
         when(dailyKnowledgeRepository.findById(24L)).thenReturn(Optional.of(originalPost));
@@ -90,6 +92,7 @@ class AdminManagementServiceTest {
      * @desc 허용되지 않은 확장자 업로드 요청을 차단하는지 검증합니다.
      */
     @Test
+    @DisplayName("허용되지 않은 확장자 업로드 요청을 차단한다")
     void updateKnowledgeThumbnail_ShouldRejectInvalidExtension() {
         DailyKnowledge originalPost = createKnowledge(24L, null);
         when(dailyKnowledgeRepository.findById(24L)).thenReturn(Optional.of(originalPost));
@@ -112,6 +115,7 @@ class AdminManagementServiceTest {
      * @desc 썸네일 삭제 시 DB null 처리와 파일 삭제 시도 로직이 동작하는지 검증합니다.
      */
     @Test
+    @DisplayName("썸네일 삭제 시 DB null 처리와 파일 삭제 시도 로직이 동작한다")
     void deleteKnowledgeThumbnail_ShouldDeleteFileAndSaveNullPath() throws Exception {
         Path uploadRoot = tempDirectory.resolve("uploads");
         Path existingFile = uploadRoot.resolve("knowledge/20260422/existing.png");
@@ -134,6 +138,7 @@ class AdminManagementServiceTest {
      * @desc 일일 지식 삭제 시 참조 중인 생성 이력의 참조가 먼저 해제되는지 검증합니다.
      */
     @Test
+    @DisplayName("일일 지식 삭제 시 참조 중인 생성 이력의 참조가 먼저 해제된다")
     void deleteKnowledgePost_ShouldClearGenerationHistoryReferenceBeforeDelete() {
         when(dailyKnowledgeRepository.existsById(24L)).thenReturn(true);
 
@@ -148,6 +153,7 @@ class AdminManagementServiceTest {
      * @desc 존재하지 않는 게시물 삭제 요청 시 예외가 발생하고 이력 참조 해제는 시도하지 않는지 검증합니다.
      */
     @Test
+    @DisplayName("존재하지 않는 게시물 삭제 요청 시 예외가 발생하고 이력 참조 해제는 시도하지 않는다")
     void deleteKnowledgePost_ShouldThrowWhenPostNotFound() {
         when(dailyKnowledgeRepository.existsById(99L)).thenReturn(false);
 
@@ -178,6 +184,7 @@ class AdminManagementServiceTest {
     }
 
     @Test
+    @DisplayName("회원 권한 변경 시 ADMIN_VIEWER는 허용하고 알 수 없는 권한은 거부한다")
     void updateUser_ShouldAcceptViewerRoleAndRejectUnknownRole() {
         com.dailydevinsight.entity.User user = com.dailydevinsight.entity.User.builder().id(1L).userId("viewer").build();
         when(userRepository.findById(1L)).thenReturn(java.util.Optional.of(user));
