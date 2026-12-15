@@ -46,3 +46,6 @@ backend/uploads/
 .bkit-codex/
 .claude/
 .codex/
+
+# Deploy secrets
+deploy/.env

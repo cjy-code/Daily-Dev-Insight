@@ -1,0 +1,156 @@
+# 라이브 데모 + 모니터링 스택 (VM 1대).
+# 설계: docs/02-design/features/live-demo-monitoring.md
+#
+# 외부에 공개되는 포트는 caddy의 80/443뿐이다. grafana는 SSH 터널용으로 127.0.0.1:3000에만 바인딩한다.
+# 나머지 서비스에는 ports: 를 선언하지 않는다(compose 내부 네트워크 전용).
+#
+# 사용법: deploy/.env.example 을 deploy/.env 로 복사해 값을 채운 뒤
+#   docker compose -f deploy/docker-compose.yml up -d
+
+name: daily-dev-insight
+
+x-common: &common
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  db:
+    <<: *common
+    image: gvenzl/oracle-xe:21-slim-faststart
+    environment:
+      TZ: Asia/Seoul
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:?ORACLE_PASSWORD is required}
+      APP_USER: ${DB_USERNAME:-dailydev}
+      APP_USER_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+    volumes:
+      - oracle_data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      start_period: 120s
+      retries: 20
+
+  redis:
+    <<: *common
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    environment:
+      TZ: Asia/Seoul
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  app:
+    <<: *common
+    build:
+      context: ../backend
+    image: daily-dev-insight-app:local
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      TZ: Asia/Seoul
+      DB_URL: jdbc:oracle:thin:@//db:1521/XEPDB1
+      DB_USERNAME: ${DB_USERNAME:-dailydev}
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: redis
+      LLM_PROVIDER: ${LLM_PROVIDER:-openai}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
+      CRAWLER_THUMBNAIL_UPLOAD_DIR: /app/uploads
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      SERVER_SERVLET_SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
+      MANAGEMENT_PORT: "9091"
+    volumes:
+      - uploads:/app/uploads
+    mem_limit: 1g
+
+  caddy:
+    <<: *common
+    image: caddy:2.11.9-alpine
+    depends_on:
+      - app
+      - grafana
+    environment:
+      TZ: Asia/Seoul
+      SITE_DOMAIN: ${SITE_DOMAIN:?SITE_DOMAIN is required}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  prometheus:
+    <<: *common
+    image: prom/prometheus:v3.16.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+    environment:
+      TZ: Asia/Seoul
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    mem_limit: 512m
+
+  node-exporter:
+    <<: *common
+    image: prom/node-exporter:v1.13.1
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --path.rootfs=/rootfs
+      - --collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)
+    pid: host
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro,rslave
+
+  grafana:
+    <<: *common
+    image: grafana/grafana:13.4.0
+    depends_on:
+      - prometheus
+    environment:
+      TZ: Asia/Seoul
+      GF_SERVER_ROOT_URL: https://${SITE_DOMAIN}/grafana/
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD is required}
+      GF_SECURITY_COOKIE_SECURE: "true"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    mem_limit: 512m
+
+volumes:
+  oracle_data:
+  redis_data:
+  uploads:
+  caddy_data:
+  caddy_config:
+  prometheus_data:
+  grafana_data:

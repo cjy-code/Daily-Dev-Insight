@@ -2,6 +2,7 @@ package com.dailydevinsight.config;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -9,6 +10,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -38,6 +41,40 @@ public class SecurityConfig {
     private static final String ADMIN_CSRF_ERROR_PATH = "/admin/login?csrfError=true";
     private static final String VIEWER_DENIED_MESSAGE = "열람 전용 계정은 사용할 수 없는 기능입니다.";
     private static final String LOGOUT_PATH = "/auth/logout";
+
+    /**
+     * @date 2026-12-10
+     * @desc Actuator 경로는 관리 포트로 들어온 요청만 허용하고, 앱 포트로 들어온 요청은 거부합니다.
+     *       관리 포트는 외부에 공개하지 않고 Prometheus만 내부 네트워크로 수집합니다.
+     *       상세: docs/02-design/features/live-demo-monitoring.md §4.3
+     */
+    @Bean
+    @Order(0)
+    public SecurityFilterChain actuatorSecurityFilterChain(
+            HttpSecurity http,
+            ObjectProvider<ManagementPortHolder> managementPortHolder
+    ) throws Exception {
+        http
+                .securityMatcher("/actuator/**")
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(request -> isManagementPortRequest(managementPortHolder, request)).permitAll()
+                        .anyRequest().denyAll()
+                )
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .csrf(AbstractHttpConfigurer::disable)
+                .requestCache(AbstractHttpConfigurer::disable);
+
+        return http.build();
+    }
+
+    /**
+     * @date 2026-12-10
+     * @desc 요청이 실제 관리 포트로 들어왔는지 확인합니다. 포트 정보 빈이 없는 슬라이스 테스트 등에서는 거부합니다.
+     */
+    private boolean isManagementPortRequest(ObjectProvider<ManagementPortHolder> managementPortHolder, HttpServletRequest request) {
+        ManagementPortHolder holder = managementPortHolder.getIfAvailable();
+        return holder != null && holder.isManagementPort(request.getLocalPort());
+    }
 
     /**
      * @date 2026-04-15
