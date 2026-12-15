@@ -334,7 +334,7 @@ class InsightCacheInvalidationRiskTest {
              * @desc 설정된 TOP10 목록을 반환합니다.
              */
             @Override
-            public List<DailyKnowledge> findWeeklyHotKnowledgeTop10(LocalDate referenceDate) {
+            public List<DailyKnowledge> findHotKnowledgeTop10() {
                 return top10KnowledgeListReference.get();
             }
 

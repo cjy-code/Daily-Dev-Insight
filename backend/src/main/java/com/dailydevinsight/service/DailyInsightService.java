@@ -44,7 +44,7 @@ public class DailyInsightService {
                 ? List.of(todayKnowledge)
                 : Collections.emptyList();
         List<DailyInsightDTO> techNewsList = newsList;
-        List<DailyInsightDTO> top10List = dailyKnowledgeService.findWeeklyHotKnowledgeTop10(targetDate).stream()
+        List<DailyInsightDTO> top10List = dailyKnowledgeService.findHotKnowledgeTop10().stream()
                 .map(this::toKnowledgeDto)
                 .toList();
         List<DailyInsightDTO> top5List = dailyKnowledgeService.findWeeklyHotKnowledgeTop5(targetDate).stream()
@@ -65,7 +65,7 @@ public class DailyInsightService {
 
     /**
      * @date 2026-04-13
-     * @desc 기간 조회 결과와 기준 주차 TOP10을 함께 반환합니다.
+     * @desc 기간 조회 결과와 전체 기간 TOP10, 기준 주차 TOP5를 함께 반환합니다.
      */
     @Cacheable(
             cacheNames = RedisCacheConfig.CACHE_INSIGHTS_BY_RANGE,
@@ -93,7 +93,7 @@ public class DailyInsightService {
         DailyInsightDTO todayKnowledge = dailyKnowledgeService.findTodayKnowledge(LocalDate.now())
                 .map(this::toKnowledgeDto)
                 .orElse(null);
-        List<DailyInsightDTO> top10List = dailyKnowledgeService.findWeeklyHotKnowledgeTop10(normalizedEnd).stream()
+        List<DailyInsightDTO> top10List = dailyKnowledgeService.findHotKnowledgeTop10().stream()
                 .map(this::toKnowledgeDto)
                 .toList();
         List<DailyInsightDTO> top5List = dailyKnowledgeService.findWeeklyHotKnowledgeTop5(normalizedEnd).stream()
