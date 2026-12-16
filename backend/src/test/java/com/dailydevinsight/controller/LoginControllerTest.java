@@ -10,7 +10,10 @@ import org.springframework.context.annotation.Import;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -31,7 +34,10 @@ class LoginControllerTest {
     void login_ShouldRenderLoginView() throws Exception {
         mockMvc.perform(get("/login"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("views/login"));
+                .andExpect(view().name("views/login"))
+                // 동작하지 않던 소셜 로그인 버튼은 공개 데모에서 제거했다
+                .andExpect(content().string(not(containsString("login-sns"))))
+                .andExpect(content().string(not(containsString("소셜 로그인"))));
     }
 
     @Test
