@@ -148,4 +148,13 @@ class AdminViewerAccessTest {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.errorCode").value("READ_ONLY_ACCOUNT"));
     }
+
+    @Test
+    @DisplayName("ADMIN_VIEWER의 Accept만 JSON인 POST 요청도 JSON 403으로 응답한다")
+    void acceptJsonPost_ShouldReturnJson403() throws Exception {
+        mockMvc.perform(post("/admin/schedule").with(csrf()).accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.errorCode").value("READ_ONLY_ACCOUNT"))
+                .andExpect(jsonPath("$.message").value("열람 전용 계정은 사용할 수 없는 기능입니다."));
+    }
 }

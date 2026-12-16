@@ -15,8 +15,8 @@
         <p>프롬프트를 확인하고 LLM 결과를 생성한 뒤 저장하세요.</p>
     </header>
 
-    <p class="alert error" sec:authorize="hasRole('ADMIN_VIEWER')">열람 전용 계정은 생성·저장할 수 없습니다.</p>
-    <div class="admin-compose-sections" th:attr="inert=${#authorization.expression('hasRole(''ADMIN_VIEWER'')')} ? 'inert' : null">
+    <p class="alert error" sec:authorize="hasAnyRole('ADMIN_VIEWER','DEMO')">열람 전용 계정은 생성·저장할 수 없습니다.</p>
+    <div class="admin-compose-sections" th:attr="inert=${#authorization.expression('hasAnyRole(''ADMIN_VIEWER'',''DEMO'')')} ? 'inert' : null">
         <section class="admin-compose-section">
             <h3>1. 현재 선택 프롬프트 확인</h3>
             <p class="admin-compose-subtext"

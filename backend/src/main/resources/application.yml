@@ -58,6 +58,11 @@ management:
 llm:
   provider: ${LLM_PROVIDER:openai}
 
+# 공개 데모 원클릭 입장. 기본은 꺼짐. 상세: docs/02-design/features/demo-account.md
+demo:
+  enabled: ${DEMO_ENABLED:false}
+  user-id: ${DEMO_USER_ID:demo}
+
 openai:
   base-url: ${OPENAI_BASE_URL:https://api.openai.com}
   model: ${OPENAI_MODEL:gpt-4.1-mini}

@@ -83,4 +83,16 @@ class CustomUserDetailsServiceTest {
                 .isInstanceOf(UsernameNotFoundException.class)
                 .hasMessageContaining("ghost");
     }
+
+    @Test
+    @DisplayName("D14: DEMO 역할 사용자는 ROLE_DEMO 하나만 가진 활성 계정으로 읽힌다")
+    void loadsDemoUser() {
+        given(userRepository.findByUserId("demo"))
+                .willReturn(Optional.of(UserFixtures.user(3L, "demo", "demo@example.invalid", "DEMO", "ACTIVE")));
+
+        UserDetails userDetails = customUserDetailsService.loadUserByUsername("demo");
+
+        assertThat(userDetails.getAuthorities()).extracting(GrantedAuthority::getAuthority).containsExactly("ROLE_DEMO");
+        assertThat(userDetails.isEnabled()).isTrue();
+    }
 }

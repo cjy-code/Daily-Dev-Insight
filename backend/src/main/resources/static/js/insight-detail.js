@@ -4,6 +4,13 @@
     const DELETED_COMMENT_AUTHOR_NAME = '삭제된 사용자';
 
     /**
+     * 데모(읽기 전용) 계정 여부. 상세 루트의 data-read-only 값으로 정하며, 참이면 댓글·답글·삭제 버튼을 만들지 않고
+     * 좋아요·북마크·댓글 요청 처리기를 등록하지 않는다. 실제 차단은 서버 권한 검사가 담당한다.
+     * (docs/02-design/features/demo-account.md §2.6)
+     */
+    let readOnly = false;
+
+    /**
      * @date 2026-04-15
      * @desc JSON 요청 공통 처리와 에러 메시지 변환을 수행합니다.
      */
@@ -96,10 +103,12 @@
         const createdAt = comment.createdAt ? String(comment.createdAt).replace('T', ' ').slice(0, 16) : '';
         const authorName = deleted ? DELETED_COMMENT_AUTHOR_NAME : (comment.authorName || '');
         const content = deleted ? DELETED_COMMENT_CONTENT : (comment.content || '');
-        const deleteButton = !deleted && comment.mine
+        const deleteButton = !readOnly && !deleted && comment.mine
             ? '<button type="button" class="delete-button" data-comment-delete>삭제</button>'
             : '';
-        const replyButton = '<button type="button" class="reply-button" data-comment-reply>답글</button>';
+        const replyButton = readOnly
+            ? ''
+            : '<button type="button" class="reply-button" data-comment-reply>답글</button>';
         const replies = Array.isArray(comment.replies) ? comment.replies : [];
         const replyListHtml = replies.length > 0
             ? '<ul class="comment-reply-list">' + replies.map(function (reply) {
@@ -207,6 +216,7 @@
             return;
         }
 
+        readOnly = root.dataset.readOnly === 'true';
         const apiPath = root.dataset.apiPath;
         const likeButton = root.querySelector('[data-like-button]');
         const bookmarkButton = root.querySelector('[data-bookmark-button]');
@@ -223,7 +233,7 @@
             renderComments(root, state.comments || []);
         };
 
-        if (likeButton) {
+        if (likeButton && !readOnly) {
             likeButton.addEventListener('click', async function () {
                 try {
                     const result = await requestJson(apiPath + '/likes/toggle', {
@@ -241,7 +251,7 @@
             });
         }
 
-        if (bookmarkButton) {
+        if (bookmarkButton && !readOnly) {
             bookmarkButton.addEventListener('click', async function () {
                 try {
                     const result = await requestJson(apiPath + '/bookmarks/toggle', {
@@ -259,7 +269,7 @@
             });
         }
 
-        if (commentForm && commentInput) {
+        if (commentForm && commentInput && !readOnly) {
             commentForm.addEventListener('submit', async function (event) {
                 event.preventDefault();
                 const content = commentInput.value.trim();
@@ -283,7 +293,7 @@
         }
 
         const commentList = root.querySelector('[data-comment-list]');
-        if (commentList) {
+        if (commentList && !readOnly) {
             commentList.addEventListener('click', async function (event) {
                 const target = event.target;
                 if (!(target instanceof HTMLElement)) {

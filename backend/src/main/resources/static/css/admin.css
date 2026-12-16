@@ -1896,3 +1896,18 @@ body {
 form[inert] {
     opacity: 0.5;
 }
+
+/* 공개 데모 배너 (docs/02-design/features/demo-account.md §2.6) */
+.admin-demo-banner {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 8px;
+    font-size: 12px;
+    color: #664d03;
+}
+
+.admin-demo-banner a {
+    color: inherit;
+    font-weight: 700;
+}
