@@ -25,6 +25,13 @@
 	}
 
 	handle {
-		reverse_proxy app:9090
+		# Caddy가 덮어쓰지 않는 전달 헤더는 제거한다. app(ForwardedHeaderFilter)이 이 값으로 방문자 IP·포트·경로를
+		# 바꾸므로, 남겨 두면 위조로 로그인 요청 한도를 우회할 수 있다. 상세: docs/02-design/features/login-rate-limit.md §2.3
+		reverse_proxy app:9090 {
+			header_up -Forwarded
+			header_up -X-Forwarded-Prefix
+			header_up -X-Forwarded-Port
+			header_up -X-Forwarded-Ssl
+		}
 	}
 }

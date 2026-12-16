@@ -270,6 +270,9 @@ cd backend
 - `CRAWLER_THUMBNAIL_UPLOAD_DIR` (default: `./uploads`)
 - `DEMO_ENABLED` (default: `false`) — `true`면 로그인 화면에 "데모로 둘러보기" 버튼이 보이고 `POST /auth/demo-login`이 열립니다
 - `DEMO_USER_ID` (default: `demo`) — 데모 입장에 쓸 계정. 역할이 정확히 `DEMO`이고 `ACTIVE`인 계정만 입장시킵니다
+- `RATE_LIMIT_ENABLED` (default: `true`) — 로그인·데모 입장 POST의 IP별 요청 한도. 넘으면 429 (설계: `docs/02-design/features/login-rate-limit.md`)
+- `RATE_LIMIT_LOGIN_PER_MINUTE` (default: `5`) — `POST /login`·`/admin/login` 합산, IP당 1분
+- `RATE_LIMIT_DEMO_LOGIN_PER_MINUTE` (default: `10`) — `POST /auth/demo-login`, IP당 1분
 
 ## 11. 개발용 계정
 
@@ -290,7 +293,7 @@ cd backend
 
 ## 12. 테스트
 
-외부 API·DB·캐시에 의존하지 않고 `./gradlew test` 한 번으로 **551개 테스트**가 실행됩니다. 단, `OPENAI_API_KEY` 환경 변수가 설정된 환경에서는 "API 키 없음" 테스트 1개를 건너뜁니다.
+외부 API·DB·캐시에 의존하지 않고 `./gradlew test` 한 번으로 **576개 테스트**가 실행됩니다. 단, `OPENAI_API_KEY` 환경 변수가 설정된 환경에서는 "API 키 없음" 테스트 1개를 건너뜁니다.
 
 ### 계층별 테스트 전략
 
