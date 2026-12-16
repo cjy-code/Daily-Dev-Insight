@@ -195,9 +195,9 @@ public class SecurityConfig {
             AccessDeniedException accessDeniedException
     ) throws IOException {
         if (accessDeniedException instanceof CsrfException) {
-            String referer = request.getHeader("Referer");
-            if (referer != null && referer.contains("/admin/posts/")) {
-                response.sendRedirect(referer + (referer.contains("?") ? "&" : "?") + "csrfError=true");
+            String postsPath = resolveSameOriginAdminPostsPath(request);
+            if (postsPath != null) {
+                response.sendRedirect(postsPath + (postsPath.contains("?") ? "&" : "?") + "csrfError=true");
                 return;
             }
             response.sendRedirect(ADMIN_CSRF_ERROR_PATH);
@@ -208,6 +208,32 @@ public class SecurityConfig {
             return;
         }
         response.sendRedirect(ADMIN_DENIED_PATH);
+    }
+
+    /**
+     * @date 2026-12-15
+     * @desc Referer가 같은 호스트의 관리자 게시물 화면일 때만 그 경로(+쿼리)를 돌려줍니다.
+     *       외부 주소를 그대로 리다이렉트하지 않도록(오픈 리다이렉트 방지) 호스트를 비교하고 경로만 사용합니다.
+     */
+    private String resolveSameOriginAdminPostsPath(HttpServletRequest request) {
+        String referer = request.getHeader("Referer");
+        if (referer == null) {
+            return null;
+        }
+        try {
+            java.net.URI uri = new java.net.URI(referer);
+            if (uri.getHost() != null && !uri.getHost().equalsIgnoreCase(request.getServerName())) {
+                return null;
+            }
+            String path = uri.getRawPath();
+            String adminPostsPrefix = request.getContextPath() + "/admin/posts/";
+            if (path == null || !path.startsWith(adminPostsPrefix) || path.startsWith("//")) {
+                return null;
+            }
+            return uri.getRawQuery() == null ? path : path + "?" + uri.getRawQuery();
+        } catch (java.net.URISyntaxException exception) {
+            return null;
+        }
     }
 
     /**

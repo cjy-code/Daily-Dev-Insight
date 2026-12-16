@@ -337,9 +337,23 @@ class AdminPageControllerTest {
                         .file(thumbnailFile)
                         .header("Referer", "http://localhost/admin/posts/knowledge"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("http://localhost/admin/posts/knowledge?csrfError=true"));
+                .andExpect(redirectedUrl("/admin/posts/knowledge?csrfError=true"));
 
         verifyNoInteractions(adminManagementService);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {
+            "https://evil.example/admin/posts/knowledge",
+            "https://evil.example/x?next=/admin/posts/knowledge",
+            "//evil.example/admin/posts/knowledge"
+    })
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("CSRF 실패 시 외부 호스트 Referer로는 리다이렉트하지 않고 CSRF 안내 화면으로 보낸다(오픈 리다이렉트 방지)")
+    void csrfFailure_WithExternalReferer_ShouldNotRedirectOutside(String referer) throws Exception {
+        mockMvc.perform(post("/admin/posts/knowledge/1/delete").header("Referer", referer))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/login?csrfError=true"));
     }
 
     @Test
