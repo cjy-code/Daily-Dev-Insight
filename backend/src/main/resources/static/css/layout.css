@@ -505,3 +505,36 @@ body {
         margin: 0 14px 14px;
     }
 }
+
+/* 공개 데모 배너 (docs/02-design/features/demo-account.md §2.6) */
+.demo-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #fff3cd;
+    color: #664d03;
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+.demo-banner-link {
+    color: inherit;
+    text-decoration: underline;
+}
+
+/* 관리자 화면은 사이드바(adminNav)에 데모 배너가 따로 있으므로 상단 배너를 숨긴다 */
+.layout-container:has([data-admin-readonly]) .site-header .demo-banner {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    .demo-banner-label {
+        display: none;
+    }
+}
+
+.mypage-form[inert] {
+    opacity: 0.5;
+}

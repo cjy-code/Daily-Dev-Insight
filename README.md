@@ -44,6 +44,7 @@ Notion은 3~5분 안에 읽는 요약 페이지로 두고, 상세 설명과 시�
 - 사용자 로그인: `/login`
 - 관리자 로그인: `/admin/login`
 - 사용자/관리자 보안 체인 분리 운영 (로그인·정적 리소스 제외 전 경로 인증 필요)
+- 읽기 전용 데모 계정(`DEMO` 역할): 로그인 화면의 "데모로 둘러보기" 버튼으로 입장, 조회만 가능하고 모든 변경 요청은 403 (설계: `docs/02-design/features/demo-account.md`)
 
 ### 마이페이지
 - 내 프로필 조회/수정
@@ -267,6 +268,8 @@ cd backend
 - `OPENAI_READ_TIMEOUT` (default: `120s`)
 - `CRAWLER_USER_AGENT` (default: `DailyDevInsightBot/1.0`)
 - `CRAWLER_THUMBNAIL_UPLOAD_DIR` (default: `./uploads`)
+- `DEMO_ENABLED` (default: `false`) — `true`면 로그인 화면에 "데모로 둘러보기" 버튼이 보이고 `POST /auth/demo-login`이 열립니다
+- `DEMO_USER_ID` (default: `demo`) — 데모 입장에 쓸 계정. 역할이 정확히 `DEMO`이고 `ACTIVE`인 계정만 입장시킵니다
 
 ## 11. 개발용 계정
 
@@ -275,9 +278,19 @@ cd backend
 - 사용자: `user01 / 1234`
 - 관리자: `admin01 / 1234`
 
+### 공개 데모 계정 (DEMO)
+
+데모 버튼을 켜기 전에 서버 DB에 데모 계정을 한 번 만듭니다. 실제 SQL과 비밀번호 해시는 저장소에 커밋하지 않습니다.
+
+1. `users`에 행 추가: `user_id='demo'`, `role='DEMO'`, `status='ACTIVE'`, 이름 `데모 방문자`, 이메일 `demo@example.invalid`
+2. `password`는 아무도 모르는 무작위 값의 BCrypt 해시를 `{bcrypt}$2a$...` 형식으로 넣습니다. 데모 계정은 폼 로그인이 막혀 있어 비밀번호를 쓰지 않지만, `{id}` 접두어가 없으면 `DelegatingPasswordEncoder`가 예외를 냅니다.
+3. `deploy/.env`에 `DEMO_ENABLED=true` → `docker compose -f deploy/docker-compose.yml up -d app`
+
+데모를 닫으려면 `status='INACTIVE'`(새 입장 차단, 열린 세션은 앱 재시작 시 종료)로 바꾸거나, `DEMO_ENABLED=false`로 바꾼 뒤 app 컨테이너를 다시 만듭니다.
+
 ## 12. 테스트
 
-외부 API·DB·캐시에 의존하지 않고 `./gradlew test` 한 번으로 **440개 테스트**가 실행됩니다. 단, `OPENAI_API_KEY` 환경 변수가 설정된 환경에서는 "API 키 없음" 테스트 1개를 건너뜁니다.
+외부 API·DB·캐시에 의존하지 않고 `./gradlew test` 한 번으로 **551개 테스트**가 실행됩니다. 단, `OPENAI_API_KEY` 환경 변수가 설정된 환경에서는 "API 키 없음" 테스트 1개를 건너뜁니다.
 
 ### 계층별 테스트 전략
 

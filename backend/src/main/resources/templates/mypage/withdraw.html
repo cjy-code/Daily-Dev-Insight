@@ -17,7 +17,9 @@
 
         <div class="notice-box notice-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
 
-        <form method="post" th:action="@{/mypage/withdraw}" class="mypage-form" novalidate>
+        <div class="notice-box notice-error" sec:authorize="hasRole('DEMO')" data-demo-readonly>데모 계정에서는 변경할 수 없습니다.</div>
+        <form method="post" th:action="@{/mypage/withdraw}" class="mypage-form" novalidate
+              th:attr="inert=${#authorization.expression('hasRole(''DEMO'')')} ? 'inert' : null">
             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
 
             <div class="form-field">

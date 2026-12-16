@@ -300,3 +300,216 @@ body {
     .login-panel { padding: 26px 20px 22px; }
     .login-sns-grid { grid-template-columns: 1fr; }
 }
+
+/* 공개 데모 원클릭 입장: 방문자 추천 타일 (docs/02-design/features/demo-account.md §2.6) */
+.login-panel {
+    --demo-accent: var(--color-primary-600);
+    --demo-accent-ink: #4f47bd;
+    --demo-surface-start: #f4f2ff;
+    --demo-surface-end: #fdfcff;
+    --demo-border: rgba(115, 108, 237, 0.28);
+    --demo-badge-bg: rgba(115, 108, 237, 0.11);
+    --demo-shadow: rgba(115, 108, 237, 0.16);
+    --demo-focus: #4f47bd;
+}
+
+.login-panel.admin {
+    --demo-accent: #c07a1f;
+    --demo-accent-ink: #754309;
+    --demo-surface-start: #fff7e9;
+    --demo-surface-end: #fffdf9;
+    --demo-border: rgba(192, 122, 31, 0.30);
+    --demo-badge-bg: rgba(192, 122, 31, 0.12);
+    --demo-shadow: rgba(192, 122, 31, 0.15);
+    --demo-focus: #754309;
+}
+
+.login-demo-form {
+    margin-top: 4px;
+}
+
+.login-btn-demo {
+    appearance: none;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) 18px;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid var(--demo-border);
+    border-radius: 11px;
+    background: linear-gradient(135deg, var(--demo-surface-start), var(--demo-surface-end));
+    box-shadow: 0 6px 16px var(--demo-shadow);
+    color: var(--color-text-main);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.login-demo-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--demo-accent);
+    color: #ffffff;
+    box-shadow: 0 4px 10px var(--demo-shadow);
+}
+
+.login-demo-icon svg {
+    width: 21px;
+    height: 21px;
+}
+
+.login-demo-content {
+    display: grid;
+    justify-items: start;
+    gap: 2px;
+    min-width: 0;
+}
+
+.login-demo-kicker {
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--demo-badge-bg);
+    color: var(--demo-accent-ink);
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.45;
+}
+
+.login-demo-title {
+    margin-top: 2px;
+    color: var(--color-text-main);
+    font-size: 15.5px;
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+.login-demo-note {
+    color: var(--color-text-muted);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.login-demo-arrow {
+    width: 18px;
+    height: 18px;
+    color: var(--demo-accent-ink);
+}
+
+@media (hover: hover) {
+    .login-btn-demo:hover {
+        transform: translateY(-1px);
+        border-color: var(--demo-accent);
+        box-shadow: 0 9px 20px var(--demo-shadow);
+    }
+}
+
+.login-btn-demo:focus-visible {
+    outline: 3px solid var(--demo-focus);
+    outline-offset: 2px;
+}
+
+.login-btn-demo:active {
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login-btn-demo {
+        transition: none;
+    }
+}
+
+/* 로그인 방식 전환(계정 로그인 / 데모 체험): 라디오 + 형제 선택자로 JS 없이 패널을 바꾼다 */
+.login-mode-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.login-mode-switch {
+    display: flex;
+    gap: 2px;
+    margin: 2px 0 18px;
+    padding: 3px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--demo-badge-bg);
+}
+
+.login-mode-switch label {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 999px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.login-mode-switch label:hover {
+    color: var(--color-text-main);
+}
+
+#loginModeAccount:checked ~ .login-mode-switch label[for="loginModeAccount"],
+#loginModeDemo:checked ~ .login-mode-switch label[for="loginModeDemo"] {
+    background: #ffffff;
+    color: var(--demo-accent-ink);
+    box-shadow: 0 2px 8px var(--demo-shadow);
+}
+
+#loginModeAccount:focus-visible ~ .login-mode-switch label[for="loginModeAccount"],
+#loginModeDemo:focus-visible ~ .login-mode-switch label[for="loginModeDemo"] {
+    outline: 3px solid var(--demo-focus);
+    outline-offset: 1px;
+}
+
+.login-mode-panel-demo {
+    display: none;
+}
+
+#loginModeDemo:checked ~ .login-mode-panel-demo {
+    display: block;
+    animation: login-mode-fade 0.18s ease;
+}
+
+#loginModeDemo:checked ~ .login-mode-panel-account {
+    display: none;
+}
+
+@keyframes login-mode-fade {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #loginModeDemo:checked ~ .login-mode-panel-demo {
+        animation: none;
+    }
+}
+
+/* 제목 아래 안내 문구를 선택된 탭에 맞춘다. 데모가 꺼져 있으면(라디오 없음) 계정 문구만 보인다. */
+.login-subtitle-demo {
+    display: none;
+}
+
+.login-panel:has(#loginModeDemo:checked) .login-subtitle-account {
+    display: none;
+}
+
+.login-panel:has(#loginModeDemo:checked) .login-subtitle-demo {
+    display: inline;
+}

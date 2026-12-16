@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="ko"
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="ko"
       th:replace="~{layouts/defaultLayout :: layout(~{::title}, ~{::link}, ~{::section}, ~{::script}, true, false, ~{})}">
 <head>
     <title>인사이트 상세</title>
@@ -7,7 +7,7 @@
 </head>
 <body>
 <section class="detail-page"
-         th:attr="data-type=${detail.type},data-id=${detail.id},data-api-path=${'/api/insights/' + detail.type + '/' + detail.id}">
+         th:attr="data-type=${detail.type},data-id=${detail.id},data-api-path=${'/api/insights/' + detail.type + '/' + detail.id},data-read-only=${#authorization.expression('hasRole(''DEMO'')')} ? 'true' : null">
     <meta name="_csrf" th:content="${_csrf.token}">
     <meta name="_csrf_header" th:content="${_csrf.headerName}">
 
@@ -41,10 +41,14 @@
         <div class="actions">
             <button type="button" class="action-button"
                     data-like-button
-                    th:classappend="${detail.liked} ? ' active' : ''">좋아요</button>
+                    th:classappend="${detail.liked} ? ' active' : ''"
+                    th:disabled="${#authorization.expression('hasRole(''DEMO'')')}"
+                    th:title="${#authorization.expression('hasRole(''DEMO'')')} ? '데모에서는 사용할 수 없습니다' : null">좋아요</button>
             <button type="button" class="action-button"
                     data-bookmark-button
-                    th:classappend="${detail.bookmarked} ? ' active' : ''">북마크</button>
+                    th:classappend="${detail.bookmarked} ? ' active' : ''"
+                    th:disabled="${#authorization.expression('hasRole(''DEMO'')')}"
+                    th:title="${#authorization.expression('hasRole(''DEMO'')')} ? '데모에서는 사용할 수 없습니다' : null">북마크</button>
             <a class="external-link"
                th:if="${detail.url != null and !#strings.isEmpty(detail.url)}"
                th:href="${detail.url}"
@@ -64,7 +68,8 @@
 
     <section class="comment-section">
         <h2>댓글</h2>
-        <form class="comment-form" data-comment-form>
+        <p class="comment-readonly-note" sec:authorize="hasRole('DEMO')" data-comment-readonly>데모에서는 댓글을 작성할 수 없습니다.</p>
+        <form class="comment-form" data-comment-form sec:authorize="!hasRole('DEMO')">
             <textarea data-comment-input maxlength="500" placeholder="댓글을 입력하세요. (최대 500자)"></textarea>
             <button type="submit">댓글 등록</button>
         </form>
@@ -86,7 +91,7 @@
                     <span th:text="${#temporals.format(comment.createdAt, 'yyyy-MM-dd HH:mm')}">2026-04-13 10:00</span>
                 </div>
                 <p th:text="${comment.content}">댓글 내용</p>
-                <div class="comment-actions">
+                <div class="comment-actions" sec:authorize="!hasRole('DEMO')">
                     <button type="button" class="reply-button" data-comment-reply>답글</button>
                     <button type="button" class="delete-button" data-comment-delete
                             th:if="${not comment.deleted and comment.mine}">삭제</button>

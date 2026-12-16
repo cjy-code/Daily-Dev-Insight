@@ -195,4 +195,15 @@ class AdminManagementServiceTest {
         org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
                 () -> adminManagementService.updateUser(1L, "SUPER", "ACTIVE"));
     }
+
+    @Test
+    @DisplayName("D15: 회원 권한 변경 시 DEMO(대소문자 무관)를 허용한다")
+    void updateUser_ShouldAcceptDemoRole() {
+        com.dailydevinsight.entity.User user = com.dailydevinsight.entity.User.builder().id(2L).userId("demo").build();
+        when(userRepository.findById(2L)).thenReturn(java.util.Optional.of(user));
+
+        adminManagementService.updateUser(2L, "demo", "ACTIVE");
+
+        verify(userRepository).save(org.mockito.ArgumentMatchers.argThat(saved -> "DEMO".equals(saved.getRole())));
+    }
 }

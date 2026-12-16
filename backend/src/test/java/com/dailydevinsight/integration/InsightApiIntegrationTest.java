@@ -42,7 +42,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.datasource.username=sa",
         "spring.datasource.password=",
         "spring.jpa.hibernate.ddl-auto=create-drop",
-        "llm.provider=mock"
+        "llm.provider=mock",
+        // 관리 포트(Actuator)는 MOCK 환경에서도 실제 서버를 띄우므로, 로컬에서 9091을 쓰는 프로세스와 충돌하지 않게 임의 포트를 쓴다.
+        "management.server.port=0"
 })
 @AutoConfigureMockMvc
 @Transactional

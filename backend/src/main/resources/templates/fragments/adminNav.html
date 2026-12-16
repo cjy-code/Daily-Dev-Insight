@@ -5,7 +5,11 @@
     <div class="admin-side-brand">
         <span class="admin-side-eyebrow">Control Room</span>
         <h3>Admin Console</h3>
-        <p class="admin-readonly-badge" sec:authorize="hasRole('ADMIN_VIEWER')" data-admin-readonly>열람 전용</p>
+        <p class="admin-readonly-badge" sec:authorize="hasAnyRole('ADMIN_VIEWER','DEMO')" data-admin-readonly>열람 전용</p>
+        <div class="admin-demo-banner" sec:authorize="hasRole('DEMO')" data-demo-banner>
+            <span>데모 모드 · 읽기 전용</span>
+            <a th:href="@{/}">사용자 화면으로</a>
+        </div>
     </div>
     <nav class="admin-side-nav" aria-label="관리자 메뉴">
         <a th:href="@{/admin/dashboard}"
