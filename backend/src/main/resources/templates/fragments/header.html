@@ -5,6 +5,10 @@
     <a class="brand-lockup" th:href="@{/}">
         <img class="brand-logo-img" th:src="@{/images/brand-logo-trimmed.png}" src="/images/brand-logo-trimmed.png" alt="Daily Dev Insight - Developer Insight Digest">
     </a>
+    <div class="demo-banner" sec:authorize="hasRole('DEMO')" data-demo-banner>
+        <span class="demo-banner-label">데모 모드 · 읽기 전용</span>
+        <a class="demo-banner-link" th:href="@{/admin}">관리자 콘솔 둘러보기</a>
+    </div>
     <nav class="header-nav" aria-label="Global" th:if="${showNav}">
         <a class="header-link header-icon-link" th:href="@{/mypage}" sec:authorize="isAuthenticated()" aria-label="마이페이지">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.6 3.2-6 7-6s7 2.4 7 6"/></svg>

@@ -164,9 +164,7 @@ public class CrawlConditionPresetService {
             return Collections.emptyList();
         }
 
-        List<String> normalizedOperators = normalizeStringList(operators).stream()
-                .map(value -> value.toUpperCase())
-                .collect(Collectors.toList());
+        List<String> normalizedOperators = CrawlKeywordOperators.normalizeTokens(operators);
 
         int requiredOperatorCount = normalizedKeywords.size();
         if (normalizedOperators.size() == requiredOperatorCount - 1) {

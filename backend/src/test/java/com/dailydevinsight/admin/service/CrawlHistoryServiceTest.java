@@ -2,6 +2,7 @@ package com.dailydevinsight.admin.service;
 
 import com.dailydevinsight.admin.entity.CrawlHistory;
 import com.dailydevinsight.admin.repository.CrawlHistoryRepository;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -23,6 +24,7 @@ class CrawlHistoryServiceTest {
      * @desc RUNNING과 SKIPPED 이력이 기존 필드값 그대로 저장되는지 검증합니다.
      */
     @Test
+    @DisplayName("RUNNING과 SKIPPED 이력이 기존 필드값 그대로 저장된다")
     void recordRunningAndSkipped_ShouldSaveExpectedHistories() {
         CrawlHistoryRepository crawlHistoryRepository = mock(CrawlHistoryRepository.class);
         CrawlHistoryService service = new CrawlHistoryService(crawlHistoryRepository);
@@ -52,6 +54,7 @@ class CrawlHistoryServiceTest {
      * @desc RUNNING 이력을 SUCCESS 상태와 수집·저장 건수로 갱신하는지 검증합니다.
      */
     @Test
+    @DisplayName("RUNNING 이력을 SUCCESS 상태와 수집·저장 건수로 갱신한다")
     void recordSuccess_ShouldSaveSuccessHistory() {
         CrawlHistoryRepository crawlHistoryRepository = mock(CrawlHistoryRepository.class);
         CrawlHistoryService service = new CrawlHistoryService(crawlHistoryRepository);
@@ -74,6 +77,7 @@ class CrawlHistoryServiceTest {
      * @desc RUNNING 이력을 FAILED 상태와 예외 메시지로 갱신하는지 검증합니다.
      */
     @Test
+    @DisplayName("RUNNING 이력을 FAILED 상태와 예외 메시지로 갱신한다")
     void recordFailure_ShouldSaveFailureHistory() {
         CrawlHistoryRepository crawlHistoryRepository = mock(CrawlHistoryRepository.class);
         CrawlHistoryService service = new CrawlHistoryService(crawlHistoryRepository);

@@ -1,5 +1,9 @@
 # Daily Dev Insight
 
+[![CI](https://github.com/cjy-code/Daily-Dev-Insight/actions/workflows/ci.yml/badge.svg)](https://github.com/cjy-code/Daily-Dev-Insight/actions/workflows/ci.yml)
+![Coverage](.github/badges/jacoco.svg)
+![Branches](.github/badges/branches.svg)
+
 RSS로 개발자 뉴스를 수집하고, OpenAI API로 일일 지식과 일간 AI 트렌드를 생성해
 관리자 CMS와 사용자 화면에 제공하는 Spring Boot + Thymeleaf 서비스입니다.
 
@@ -40,6 +44,7 @@ Notion은 3~5분 안에 읽는 요약 페이지로 두고, 상세 설명과 시�
 - 사용자 로그인: `/login`
 - 관리자 로그인: `/admin/login`
 - 사용자/관리자 보안 체인 분리 운영 (로그인·정적 리소스 제외 전 경로 인증 필요)
+- 읽기 전용 데모 계정(`DEMO` 역할): 로그인 화면의 "데모로 둘러보기" 버튼으로 입장, 조회만 가능하고 모든 변경 요청은 403 (설계: `docs/02-design/features/demo-account.md`)
 
 ### 마이페이지
 - 내 프로필 조회/수정
@@ -205,10 +210,20 @@ docker compose up -d
 
 ### 9.2 DB 스키마 적용
 
-**0단계(필수, 신규 Oracle 인스턴스인 경우)**: 아래 `docs/sql/` 마이그레이션들은 `users`/`daily_knowledge`/`tech_news` 기반 테이블이 이미 존재한다고 가정합니다(예: 1번 파일이 `tech_news`를 `ALTER TABLE`). 이 3개 테이블의 `CREATE TABLE`은 `backend/Query.sql` 5~45행에만 있습니다. 해당 파일을 통째로 실행하지 말고, **5~45행(테이블 3개 생성 + 인덱스)만** 먼저 실행하세요 — 1~3행은 기존 테이블 삭제(`DROP TABLE ... CASCADE CONSTRAINTS`, 신규 DB에서는 오류만 나고 불필요), 47행 이후는 테스트/조회용 샘플 데이터라 스키마 구축에는 필요 없습니다.
+**빈 DB라면 스크립트 사용을 권장합니다.** 아래 0~10단계를 순서대로 적용하고, 무해한 중복 인덱스 오류(ORA-01408) 외의 오류가 있으면 실패로 처리합니다. 빈 Oracle XE 21에서 적용 후 기존 개발 DB와 컬럼·인덱스가 일치함을 확인했습니다(2026-12-10).
+
+```bash
+# deploy/.env 의 DB 계정을 사용, deploy/docker-compose.yml 의 db 컨테이너 대상
+bash deploy/scripts/apply-schema.sh
+```
+
+수동으로 적용할 때는 SQL*Plus 기준으로 `SET SQLBLANKLINES ON`이 필요합니다(`CREATE TABLE` 본문에 빈 줄이 있음).
+
+**0단계(필수, 신규 Oracle 인스턴스인 경우)**: 아래 `docs/sql/` 마이그레이션들은 `users`/`daily_knowledge`/`tech_news` 기반 테이블이 이미 존재한다고 가정합니다(예: 1번 파일이 `tech_news`를 `ALTER TABLE`). 이 3개 테이블의 `CREATE TABLE`은 `backend/Query.sql` 5~46행에만 있습니다. 해당 파일을 통째로 실행하지 말고, **5~46행(테이블 3개 생성 + 인덱스)만** 먼저 실행하세요 — 1~3행은 기존 테이블 삭제(`DROP TABLE ... CASCADE CONSTRAINTS`, 신규 DB에서는 오류만 나고 불필요), 48행 이후는 테스트/조회용 샘플 데이터라 스키마 구축에는 필요 없습니다. `idx_daily_knowledge_date`는 UNIQUE 제약과 컬럼이 겹쳐 ORA-01408이 나는데 무시해도 됩니다.
 
 그다음 아래 SQL을 Oracle에서 순서대로 적용하세요.
 
+0. `docs/sql/2026-12-10_daily_knowledge_view_count_oracle.sql` — `daily_knowledge.view_count` 누락 보정. 이 파일 없이 진행하면 5번이 ORA-00904로 실패합니다
 1. `docs/sql/2026-04-13_insight_engagement_mvp_oracle.sql`
 2. `docs/sql/2026-04-15_insight_comment_reply_migration_oracle.sql`
 3. `docs/sql/2026-04-15_admin_generation_tables_oracle.sql`
@@ -249,8 +264,15 @@ cd backend
 - `OPENAI_BASE_URL` (default: `https://api.openai.com`)
 - `OPENAI_MODEL` (default: `gpt-4.1-mini`)
 - `OPENAI_API_KEY`
+- `OPENAI_CONNECT_TIMEOUT` (default: `10s`)
+- `OPENAI_READ_TIMEOUT` (default: `120s`)
 - `CRAWLER_USER_AGENT` (default: `DailyDevInsightBot/1.0`)
 - `CRAWLER_THUMBNAIL_UPLOAD_DIR` (default: `./uploads`)
+- `DEMO_ENABLED` (default: `false`) — `true`면 로그인 화면에 "데모로 둘러보기" 버튼이 보이고 `POST /auth/demo-login`이 열립니다
+- `DEMO_USER_ID` (default: `demo`) — 데모 입장에 쓸 계정. 역할이 정확히 `DEMO`이고 `ACTIVE`인 계정만 입장시킵니다
+- `RATE_LIMIT_ENABLED` (default: `true`) — 로그인·데모 입장 POST의 IP별 요청 한도. 넘으면 429 (설계: `docs/02-design/features/login-rate-limit.md`)
+- `RATE_LIMIT_LOGIN_PER_MINUTE` (default: `5`) — `POST /login`·`/admin/login` 합산, IP당 1분
+- `RATE_LIMIT_DEMO_LOGIN_PER_MINUTE` (default: `10`) — `POST /auth/demo-login`, IP당 1분
 
 ## 11. 개발용 계정
 
@@ -259,12 +281,64 @@ cd backend
 - 사용자: `user01 / 1234`
 - 관리자: `admin01 / 1234`
 
+### 공개 데모 계정 (DEMO)
+
+데모 버튼을 켜기 전에 서버 DB에 데모 계정을 한 번 만듭니다. 실제 SQL과 비밀번호 해시는 저장소에 커밋하지 않습니다.
+
+1. `users`에 행 추가: `user_id='demo'`, `role='DEMO'`, `status='ACTIVE'`, 이름 `데모 방문자`, 이메일 `demo@example.invalid`
+2. `password`는 아무도 모르는 무작위 값의 BCrypt 해시를 `{bcrypt}$2a$...` 형식으로 넣습니다. 데모 계정은 폼 로그인이 막혀 있어 비밀번호를 쓰지 않지만, `{id}` 접두어가 없으면 `DelegatingPasswordEncoder`가 예외를 냅니다.
+3. `deploy/.env`에 `DEMO_ENABLED=true` → `docker compose -f deploy/docker-compose.yml up -d app`
+
+데모를 닫으려면 `status='INACTIVE'`(새 입장 차단, 열린 세션은 앱 재시작 시 종료)로 바꾸거나, `DEMO_ENABLED=false`로 바꾼 뒤 app 컨테이너를 다시 만듭니다.
+
 ## 12. 테스트
 
-```powershell
+외부 API·DB·캐시에 의존하지 않고 `./gradlew test` 한 번으로 **576개 테스트**가 실행됩니다. 단, `OPENAI_API_KEY` 환경 변수가 설정된 환경에서는 "API 키 없음" 테스트 1개를 건너뜁니다.
+
+### 계층별 테스트 전략
+
+| 계층 | 도구 | 무엇을 검증하나 | 테스트 수 |
+|------|------|----------------|-----------|
+| Service / 도메인 로직 | JUnit5 + Mockito + AssertJ | 비즈니스 규칙, 경계값(빈 목록·null·최대치), 예외 분기, 캐시 무효화 호출 | 197 |
+| Controller | `@WebMvcTest` + MockMvc + Spring Security Test | 정상 응답, 입력 검증 실패(잘못된 날짜·JSON·누락 파라미터 → 400), 서비스 예외 → HTTP 상태 매핑, CSRF·권한(ADMIN / ADMIN_VIEWER / USER) | 133 |
+| Repository | `@DataJpaTest` + H2 | 직접 작성한 `@Query` 전부(집계·벌크 UPDATE·coalesce), 정렬·경계일 포함 여부 | 26 |
+| 외부 연동 | OkHttp MockWebServer | OpenAI·RSS·썸네일 다운로드의 정상 / 타임아웃 / 잘못된 응답(malformed JSON·XML) / 빈 응답 / 재시도, SSRF·XXE 차단 | 81 |
+| 통합 | `@SpringBootTest` + H2 + 메모리 캐시 + Mock LLM | 보안 필터 → Controller → Service → JPA가 실제로 연결되는지 (2~3개 시나리오만) | 3 |
+
+- 새로 작성한 테스트는 한글 `@DisplayName`과 given / when / then 구조로 작성했습니다. 기존 테스트에는 `@DisplayName`만 추가했습니다 (`DailyKnowledgeServiceTest`, `InsightCacheInvalidationRiskTest` 제외).
+- 반복되는 엔티티·응답 생성은 `fixture/`(`UserFixtures`, `ContentFixtures`, `OpenAiFixtures`, `RssFixtures`)로 분리했습니다.
+- **외부 API 격리:** OpenAI 클라이언트는 base URL과 타임아웃을 생성자로, RSS 클라이언트는 피드 URL과 타임아웃을 `crawlArticles()` 인자로 받습니다. 테스트에서는 여기에 로컬 MockWebServer 주소를 넘겨 실제 네트워크 호출 없이 응답 지연·오류·깨진 본문을 재현합니다. DB는 H2, Redis 캐시는 메모리 캐시로 대체해 테스트가 외부 인프라 없이 돌아갑니다.
+
+### 실행 방법
+
+```bash
 cd backend
-.\gradlew.bat test
+./gradlew test     # 테스트 + JaCoCo 리포트 생성
+./gradlew check    # 테스트 + 커버리지 기준 검증 (전체 라인 70%, Service 라인 80% 미만이면 실패)
+sh scripts/coverage-summary.sh   # 계층별 커버리지 표 출력
 ```
+
+- HTML 리포트: `backend/build/reports/jacoco/test/html/index.html`
+- CI(GitHub Actions): `main`·`develop` 브랜치로의 push와 PR에서 테스트·커버리지 검증을 실행하고, 계층별 커버리지를 Job Summary에 남기며 HTML 리포트를 `jacoco-report` 아티팩트로 올립니다. main에 반영되면 커버리지 배지를 자동 갱신합니다.
+
+### 커버리지 (JaCoCo, 2026-12-09 기준)
+
+| 계층 | 라인 | 브랜치 |
+|------|------|--------|
+| Controller | 95.1% | 76.2% |
+| Service | 81.1% | 66.9% |
+| Entity | 61.8% | 20.0% |
+| **전체** | **82.4%** | **67.1%** |
+
+- 측정 제외: `config/`, `dto/`, `DailyDevInsightApplication`, Lombok 생성 코드(getter/builder 등)
+- 상단 배지는 main 브랜치 CI가 JaCoCo instruction(바이트코드 명령어) 기준으로 생성하므로 위 라인 수치와 조금 다를 수 있습니다. (main 첫 반영 전에는 표시되지 않습니다)
+- Repository는 Spring Data 인터페이스라 JaCoCo가 측정할 클래스가 없습니다. 대신 `@DataJpaTest`로 쿼리를 직접 검증합니다.
+- Service에서 남은 미커버 구간은 `DailyKnowledgeGenerationService`(미리보기 이미지 재생성, 생성 실패 이력 저장)와 `AdminManagementService`(대시보드·통계 집계, 테크 뉴스 수정·썸네일 교체)에 몰려 있습니다. 다음 보강 대상으로 두고, 수치만 올리기 위한 테스트는 넣지 않았습니다.
+
+### 테스트로 발견해 수정한 문제
+
+- **크롤링 키워드 조건 오류:** 키워드별 연산자 목록에 중복 제거가 적용되어 `A AND B AND C`가 `A OR B OR C`로 필터링되던 버그 (수동 크롤링·예약 크롤링·조건 프리셋 세 곳)
+- **OpenAI 401 오류 원인 누락:** 기본 `HttpURLConnection`이 401 응답 본문을 버려 `invalid_api_key` 대신 `http_401`만 기록되던 문제 → JDK `HttpClient` 기반으로 교체하면서 연결/응답 타임아웃(기본 10s / 120s)도 함께 설정
 
 ## 13. 문서
 
@@ -288,6 +362,10 @@ cd backend
 - 크롤링 중복 방지가 다중 인스턴스 환경을 고려하지 않았습니다. ([crawling-security-hardening.md §4](docs/02-design/features/crawling-security-hardening.md))
 - SSRF 방어 적용 후에도 DNS 리바인딩(TOCTOU) 잔여 위험이 남아 있습니다. (위 문서 동일)
 - 실제 부하 테스트는 아직 실시하지 않았습니다.
-- LLM 호출의 타임아웃/재시도, 프롬프트 인젝션 방어는 아직 구현되지 않았습니다.
+- LLM 호출의 재시도와 프롬프트 인젝션 방어는 아직 구현되지 않았습니다. (연결/응답 타임아웃은 `OPENAI_CONNECT_TIMEOUT`, `OPENAI_READ_TIMEOUT`으로 설정)
+- 테스트 작성 중 확인한 미수정 이슈:
+  - 크롤링 뉴스 썸네일 다운로드(`NewsThumbnailStorageService`)에는 RSS 수집과 달리 SSRF 주소 검증이 없고, 5MB 초과로 중단되면 일부만 받은 파일이 남습니다.
+  - OpenAI 이미지 URL 다운로드(`OpenAiImageGenerationClient`)는 `URL.openStream()`을 써서 타임아웃이 없습니다.
+  - `InsightDetailService`의 일부 한글 오류 메시지(401 등)와 기본 작성자명이 인코딩 깨진 상태로 저장되어 있습니다.
 - 오늘의 개발 트렌드 수동 생성 저장 시 트렌드 스냅샷이 아닌 참조 ID만 보존되어, 미리보기~저장 사이 트렌드가 재생성되면 근거가 어긋나는 좁은 race window가 있습니다. ([daily-trend-insight.md §13](docs/02-design/features/daily-trend-insight.md))
 - 그 외 알려진 이슈는 `docs/03-analysis/full-documentation-initiative-code-findings.md`의 findings 백로그를 참고하세요.

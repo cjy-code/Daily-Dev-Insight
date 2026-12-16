@@ -702,8 +702,9 @@ public class AdminManagementService {
      */
     private String normalizeRole(String role) {
         String normalizedRole = normalizeRequiredValue(role, "권한").toUpperCase(Locale.ROOT);
-        if (!"USER".equals(normalizedRole) && !"ADMIN".equals(normalizedRole) && !"ADMIN_VIEWER".equals(normalizedRole)) {
-            throw new IllegalArgumentException("권한은 USER, ADMIN, ADMIN_VIEWER만 허용합니다.");
+        if (!"USER".equals(normalizedRole) && !"ADMIN".equals(normalizedRole)
+                && !"ADMIN_VIEWER".equals(normalizedRole) && !"DEMO".equals(normalizedRole)) {
+            throw new IllegalArgumentException("권한은 USER, ADMIN, ADMIN_VIEWER, DEMO만 허용합니다.");
         }
         return normalizedRole;
     }

@@ -27,8 +27,30 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v6
+      # build = 컴파일 + 테스트 + JaCoCo 리포트 + 커버리지 기준 검증(전체 70%, Service 80%)
       - name: Build and test
         run: ./gradlew build --no-daemon
+      - name: Coverage summary
+        if: always()
+        run: |
+          if [ -f build/reports/jacoco/test/jacocoTestReport.csv ]; then
+            {
+              echo "## 테스트 커버리지 (JaCoCo)"
+              echo
+              sh scripts/coverage-summary.sh build/reports/jacoco/test/jacocoTestReport.csv
+              echo
+              echo "_config, dto, Application 클래스 제외 · Repository는 인터페이스라 측정 대상 없음 · 상세 HTML은 jacoco-report 아티팩트 참고_"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: jacoco-report
+          path: |
+            backend/build/reports/jacoco/test/html
+            backend/build/reports/jacoco/test/jacocoTestReport.csv
+          if-no-files-found: ignore
       - name: Upload test report
         if: failure()
         uses: actions/upload-artifact@v7
@@ -38,3 +60,35 @@ jobs:
             backend/build/reports/tests/test
             backend/build/test-results/test
           if-no-files-found: ignore
+
+  # main에 반영된 커버리지로 README 배지(.github/badges/jacoco.svg)를 갱신한다.
+  # GITHUB_TOKEN으로 만든 커밋은 워크플로를 다시 트리거하지 않는다.
+  coverage-badge:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: jacoco-report
+          path: jacoco-report
+      - name: Generate coverage badge
+        uses: cicirello/jacoco-badge-generator@v2
+        with:
+          jacoco-csv-file: jacoco-report/jacocoTestReport.csv
+          badges-directory: .github/badges
+          generate-branches-badge: true
+          generate-workflow-summary: false
+      - name: Commit badge
+        run: |
+          if [ -n "$(git status --porcelain .github/badges)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .github/badges
+            git commit -m "[ci] 커버리지 배지 갱신"
+            git push
+          fi

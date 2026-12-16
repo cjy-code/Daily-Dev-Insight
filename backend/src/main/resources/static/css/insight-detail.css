@@ -364,3 +364,18 @@
         margin-left: 0;
     }
 }
+
+/* 데모(읽기 전용) 안내 (docs/02-design/features/demo-account.md §2.6) */
+.comment-readonly-note {
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #fff3cd;
+    color: #664d03;
+    font-size: 13px;
+}
+
+.action-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

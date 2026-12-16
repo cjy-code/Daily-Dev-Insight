@@ -1,6 +1,7 @@
 package com.dailydevinsight.admin.service;
 
 import com.dailydevinsight.admin.dto.GenerationExecutionResult;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 
@@ -21,6 +22,7 @@ class ScheduledGenerationExecutorTest {
      * @desc 트렌드 생성 예외가 발생해도 지식 생성과 성공 시각 기록을 계속 수행하는지 검증합니다.
      */
     @Test
+    @DisplayName("트렌드 생성 예외가 발생해도 지식 생성과 성공 시각 기록을 계속 수행한다")
     void executeScheduledGeneration_ShouldContinueKnowledgeGenerationWhenTrendFails() {
         GenerationScheduleService scheduleService = mock(GenerationScheduleService.class);
         DailyTrendInsightService trendService = mock(DailyTrendInsightService.class);
@@ -47,6 +49,7 @@ class ScheduledGenerationExecutorTest {
      * @desc 트렌드 생성 성공과 무관하게 지식 생성이 실패해도 실행 시각을 기록하는지 검증합니다.
      */
     @Test
+    @DisplayName("트렌드 생성 성공과 무관하게 지식 생성이 실패해도 실행 시각을 기록한다")
     void executeScheduledGeneration_ShouldMarkExecutedWhenKnowledgeFailsAfterTrendSuccess() {
         GenerationScheduleService scheduleService = mock(GenerationScheduleService.class);
         DailyTrendInsightService trendService = mock(DailyTrendInsightService.class);
@@ -71,6 +74,7 @@ class ScheduledGenerationExecutorTest {
      * @desc 트렌드와 지식 생성 모두 실패해도 실행 시각을 기록해 재시도를 막는지 검증합니다.
      */
     @Test
+    @DisplayName("트렌드와 지식 생성 모두 실패해도 실행 시각을 기록해 재시도를 막는다")
     void executeScheduledGeneration_ShouldMarkExecutedWhenTrendAndKnowledgeBothFail() {
         GenerationScheduleService scheduleService = mock(GenerationScheduleService.class);
         DailyTrendInsightService trendService = mock(DailyTrendInsightService.class);
@@ -97,6 +101,7 @@ class ScheduledGenerationExecutorTest {
      * @desc 지식 생성이 예외를 던져도 LLM 호출 전에 실행 시각이 기록되는지 검증합니다.
      */
     @Test
+    @DisplayName("지식 생성이 예외를 던져도 LLM 호출 전에 실행 시각이 기록된다")
     void executeScheduledGeneration_ShouldMarkExecutedBeforeKnowledgeThrows() {
         GenerationScheduleService scheduleService = mock(GenerationScheduleService.class);
         DailyTrendInsightService trendService = mock(DailyTrendInsightService.class);

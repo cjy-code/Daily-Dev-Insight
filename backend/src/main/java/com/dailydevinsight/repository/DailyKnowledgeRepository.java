@@ -20,7 +20,7 @@ public interface DailyKnowledgeRepository extends JpaRepository<DailyKnowledge, 
 
     List<DailyKnowledge> findByKnowledgeDateBetweenOrderByKnowledgeDateDescIdDesc(LocalDate startDate, LocalDate endDate);
 
-    List<DailyKnowledge> findTop10ByKnowledgeDateBetweenOrderByViewCountDescIdDesc(LocalDate startDate, LocalDate endDate);
+    List<DailyKnowledge> findTop10ByOrderByViewCountDescIdDesc();
 
     List<DailyKnowledge> findTop5ByKnowledgeDateBetweenOrderByViewCountDescIdDesc(LocalDate startDate, LocalDate endDate);
 
