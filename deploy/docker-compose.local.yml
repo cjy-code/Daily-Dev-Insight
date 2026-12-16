@@ -1,0 +1,7 @@
+# 로컬(Docker Desktop) 검증용 오버라이드. 운영 VM에서는 사용하지 않는다.
+#   docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.local.yml up -d
+# Docker Desktop은 호스트 루트의 rslave 마운트 전파를 지원하지 않아 node-exporter 기동이 실패한다.
+services:
+  node-exporter:
+    volumes:
+      - /:/rootfs:ro

@@ -44,7 +44,7 @@ flowchart TD
 
 | 캐시명 | 상수 | TTL | 사용처 |
 |---|---|---|---|
-| `weeklyHotTop10` | `CACHE_WEEKLY_TOP10` | 20분 | `DailyKnowledgeService.findWeeklyHotKnowledgeTop10` (Unit 1) |
+| `weeklyHotTop10` | `CACHE_WEEKLY_TOP10` | 20분 | `DailyKnowledgeService.findHotKnowledgeTop10` (Unit 1, 전체 기간이라 단일 키 `all`) |
 | `weeklyHotTop5` | `CACHE_WEEKLY_TOP5` | 20분 | `DailyKnowledgeService.findWeeklyHotKnowledgeTop5` (Unit 1) |
 | `insightsByDate` | `CACHE_INSIGHTS_BY_DATE` | 10분 | `DailyInsightService.getInsightsByDate` (Unit 1, `/api/insights`) |
 | `insightsByRange` | `CACHE_INSIGHTS_BY_RANGE` | 5분 | `DailyInsightService.getInsightsByRange` (Unit 1, 홈 화면) |
@@ -71,7 +71,7 @@ flowchart TD
 
 Phase 1(P1-3) 작업으로 프로젝트 전체의 `@CacheEvict`/`@Cacheable` 사용처(`AdminManagementService`, `DailyKnowledgeGenerationService`, `TechNewsCrawlingService`, `InsightDetailService`, `DailyKnowledgeService`, `DailyInsightService`)를 전수 점검함. 결론: **현재의 `allEntries=true` 일괄 무효화 전략을 유지하는 것이 타당하다고 판단**하고 코드는 변경하지 않음. 근거:
 
-1. **캐시 키 공간이 작음** — `insightsByDate`/`insightsByRange`/`weeklyHotTop10`/`weeklyHotTop5`는 날짜·기간 문자열 키이고, `adminStats` 등 신규 3종은 무인자 단일 엔트리다. 전체 캐시를 비워도 다음 요청에서 다시 채워지는 비용이 작다.
+1. **캐시 키 공간이 작음** — `insightsByDate`/`insightsByRange`/`weeklyHotTop5`는 날짜·기간 문자열 키, `weeklyHotTop10`은 단일 키(`all`)이고, `adminStats` 등 신규 3종은 무인자 단일 엔트리다. 전체 캐시를 비워도 다음 요청에서 다시 채워지는 비용이 작다.
 2. **쓰기 빈도가 낮음** — 무효화를 트리거하는 지점은 관리자의 게시물 수정/삭제, 콘텐츠 생성/크롤링 실행처럼 사람이 직접 유발하는 저빈도 이벤트다. 조회수 증가처럼 매우 잦은 이벤트는 의도적으로 evict 대상에서 제외했다(TTL 만료로만 갱신).
 3. **정밀 무효화의 비용 대비 효과가 낮음** — 예를 들어 `insightsByRange`는 어떤 날짜 범위가 새 게시물의 영향을 받는지 알아내려면 별도 로직이 필요한데, 이 프로젝트 규모(개인/소규모 블로그형 서비스)에서는 이득이 크지 않다.
 4. `insightEngagement`(좋아요/북마크/댓글) 캐시는 TTL이 90초로 이미 매우 짧고, 캐시 키에 `loginUserId`가 포함돼 있어 "특정 콘텐츠에 대한 모든 사용자의 캐시"만 골라 지우는 정밀 무효화가 사실상 불가능하다(사전에 캐시된 모든 사용자 조합을 알 수 없음) — 90초 TTL이 이미 이 문제를 실질적으로 상쇄하므로 재설계하지 않음.
