@@ -11,7 +11,11 @@ RSS로 개발자 뉴스를 수집하고, OpenAI API로 일일 지식과 일간 A
 - 시연 화면: [docs/portfolio/demo.md](docs/portfolio/demo.md)
 - 문제 해결 사례: [docs/portfolio/problem-solving.md](docs/portfolio/problem-solving.md)
 - 아키텍처 상세: [docs/portfolio/architecture.md](docs/portfolio/architecture.md)
-- 라이브 데모: 준비 중
+- **라이브 데모: <https://34-158-205-231.sslip.io>**
+
+> **가입 없이 바로 둘러보기**: 로그인 화면의 **[데모 체험]** 탭에서 **"데모로 둘러보기"**를 누르면 읽기 전용 데모 계정으로 입장합니다.
+> 사용자 화면과 관리자 콘솔(`/admin/login`의 "관리자 데모 둘러보기")을 모두 볼 수 있고, 글 작성·댓글·좋아요·설정 변경 같은 변경 요청은 서버에서 차단됩니다.
+> 데모는 GCP VM 한 대에서 Docker Compose로 운영하며, 매일 RSS 크롤링과 AI 콘텐츠 생성이 예약 실행됩니다.
 
 ---
 
@@ -93,6 +97,24 @@ flowchart LR
 ```
 
 크롤링된 뉴스가 Oracle에 쌓이면, 관리자 트리거로 일간 트렌드 생성 서비스가 이를 요약해 저장합니다. 일일 지식 생성 서비스는 트렌드 서비스를 직접 호출하는 것이 아니라, 같은 날짜에 저장된 트렌드를 Repository로 다시 조회해 프롬프트에 합칩니다. 사용자 조회 경로 일부에는 Redis 캐시가 적용되며, 관리자 화면은 항상 Controller/Service 계층을 거쳐 DB에 접근합니다(직접 연결 아님). 상세 설계: [`docs/02-design/features/daily-trend-insight.md`](docs/02-design/features/daily-trend-insight.md)
+
+### 운영 배포 구성 (라이브 데모)
+
+```mermaid
+flowchart LR
+    Visitor[방문자] -->|HTTPS 443| Caddy[Caddy<br/>자동 HTTPS · 전달 헤더 정리]
+    Caddy --> App[Spring Boot 앱]
+    App --> Oracle[(Oracle XE)]
+    App --> Redis[(Redis)]
+    Prometheus[Prometheus] -->|관리 포트 9091| App
+    Prometheus --> Node[Node Exporter]
+    Grafana[Grafana] --> Prometheus
+```
+
+- GCP Compute Engine 한 대(e2-standard-2)에서 Docker Compose로 컨테이너 7개 운영. 외부에는 Caddy의 80/443만 공개
+- Actuator 지표는 별도 관리 포트로만 노출하고, 외부 경로 `/actuator/*`는 차단
+- 공개 데모 보호: 읽기 전용 `DEMO` 역할, 로그인·데모 입장 IP별 요청 횟수 제한(1분 5회/10회, 초과 시 429)
+- 상세 설계와 검증 결과: [`live-demo-monitoring.md`](docs/02-design/features/live-demo-monitoring.md), [`demo-account.md`](docs/02-design/features/demo-account.md), [`login-rate-limit.md`](docs/02-design/features/login-rate-limit.md)
 
 ## 5. 핵심 ERD
 
@@ -180,6 +202,9 @@ erDiagram
 
 | 커밋 | 요약 | 관련 문서 |
 |---|---|---|
+| `10cdb43` | 로그인·데모 입장 IP별 요청 횟수 제한. Caddy가 그대로 넘기던 `Forwarded` 헤더를 위조하면 IP 제한을 우회할 수 있다는 점을 설계 교차검증에서 발견해 신뢰 경계(Caddy)에서 제거 | [login-rate-limit.md](docs/02-design/features/login-rate-limit.md) |
+| `15933ff` | 읽기 전용 데모 계정(`DEMO` 역할)과 원클릭 데모 입장. 조회 허용 목록을 경로 단위로 고정하고, 모든 변경 요청이 403인지 테스트로 전수 확인 | [demo-account.md](docs/02-design/features/demo-account.md) |
+| `e6eb174` | GCP 라이브 데모 배포(Docker Compose, Caddy HTTPS)와 Prometheus·Grafana 모니터링, 빈 DB에서 스키마가 재현되지 않던 문제 수정 | [live-demo-monitoring.md](docs/02-design/features/live-demo-monitoring.md) |
 | `73e8a05` | 크롤링 뉴스 분석 기반 "오늘의 개발 트렌드" 추가, 일일 지식 생성 프롬프트에 자동 연동. Plan → Codex 교차검증(2회) → 구현 → 독립 검증(빌드/테스트/실브라우저) 전 과정 진행 | [daily-trend-insight.md](docs/02-design/features/daily-trend-insight.md) |
 | `1789bd4` | 크롤링 트랜잭션-외부 I/O 분리, 스케줄러 무한 재시도 수정 | [crawling-transaction-io-separation.md](docs/02-design/features/crawling-transaction-io-separation.md) |
 | `76ec0c8` | 크롤링 SSRF/XXE 방어 강화 | [crawling-security-hardening.md](docs/02-design/features/crawling-security-hardening.md) |
