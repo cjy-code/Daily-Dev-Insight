@@ -2,7 +2,7 @@
 
 > **Project**: dailyDevInsight
 > **Date**: 2026-12-10
-> **Status**: 구현·로컬 검증 완료 (GCP 배포 전, Codex 교차검증 전)
+> **Status**: v0.3 — 구현·로컬 검증 완료, GCP 배포(2026-12-15) 후 §9 GCP 검증 반영(2026-12-16). 미실시·부분: V5·V9·V11 미실시, V7은 주요 포트만 확인(전체 스캔 미실시)
 > **Related**: `docs/01-plan/live-demo-deployment.md`, `docs/02-design/features/ci-cd-pipeline.md`, `docs/02-design/features/openai-usage-guardrail.md`
 > **Supersedes**: `ci-cd-pipeline.md` §3(Oracle Cloud A1 기준 데모 실행 환경), `live-demo-deployment.md` §5의 "클라우드 계정 = Oracle Cloud"
 
@@ -195,20 +195,22 @@ management:
 
 ## 9. 검증 항목
 
-| # | 항목 | 방법 | 환경 | 결과 (2026-12-10) |
-|---|---|---|---|---|
-| V1 | 기존 테스트 통과 | `./gradlew check` | 로컬 | ✅ 443건(1건은 API 키 환경이라 skip), 커버리지 기준 통과 |
-| V2 | 앱 포트 `/actuator/prometheus` 차단 | 앱 포트로 요청 → 403 | 테스트 + 로컬 compose | ✅ 403 (`ActuatorSecurityIntegrationTest`) |
-| V3 | 관리 포트 지표 노출 | 관리 포트로 요청 → 200, `http_server_requests` 포함 | 테스트 + 로컬 compose | ✅ |
-| V4 | Prometheus 타깃 전부 UP | `/api/v1/targets` | 로컬 compose | ✅ app·node·prometheus UP |
-| V5 | Grafana provisioning 대시보드 표시 | 로컬 3000 | 로컬 compose | ✅ |
-| V6 | Caddy 경유 비공개 경로 404 | `/actuator/*`, `/grafana/login`, `/grafana/api/ds/query`, `/grafana/` | 로컬 compose | ✅ 전부 404 |
-| V7 | 외부 포트 스캔 시 22(내 IP)·80·443만 열림 | `nmap` | GCP | 미실시 |
-| V8 | HTTPS 쿠키 `Secure` | 로그인 응답 | 로컬 compose → GCP 재확인 | ✅ 로컬: `Secure; HttpOnly`, 리다이렉트 `https://`, 로그인 시 세션 ID 교체 |
-| V9 | 재부팅 후 전체 자동 복구 | `sudo reboot` | GCP | 미실시 |
-| V10 | 실측 메모리 기록 | `docker stats` | 로컬 → GCP | 로컬 참고값: db ~2.0GB, app ~360MB, grafana ~250MB, prometheus ~35MB |
-| V11 | 공유 대시보드 브라우저 렌더링 | 실제 브라우저 | GCP | 미실시 (로컬은 curl로 페이지·API·패널 쿼리만 확인) |
-| V12 | 빈 DB 스키마 재현성 | `apply-schema.sh` 후 앱 기동, 개발 DB와 컬럼·인덱스 diff | 로컬 compose | ✅ diff 0 |
+| # | 항목 | 방법 | 환경 | 결과 (2026-12-10, 로컬) | GCP 결과 (2026-12-16) |
+|---|---|---|---|---|---|
+| V1 | 기존 테스트 통과 | `./gradlew check` | 로컬 | ✅ 443건(1건은 API 키 환경이라 skip), 커버리지 기준 통과 | (로컬 결과 유효, 최신 576건 통과) |
+| V2 | 앱 포트 `/actuator/prometheus` 차단 | 앱 포트로 요청 → 403 | 테스트 + 로컬 compose | ✅ 403 (`ActuatorSecurityIntegrationTest`) | ✅ 컨테이너 안에서 앱 포트 9090 `/actuator/prometheus` → 403. 외부(Caddy 경유)는 `/actuator/prometheus`·`/actuator/health` 404 |
+| V3 | 관리 포트 지표 노출 | 관리 포트로 요청 → 200, `http_server_requests` 포함 | 테스트 + 로컬 compose | ✅ | ✅ 컨테이너 안 관리 포트 9091 → `http_server_requests` 계열 640줄, `login_rate_limit_rejected_total` 포함 |
+| V4 | Prometheus 타깃 전부 UP | `/api/v1/targets` | 로컬 compose | ✅ app·node·prometheus UP | ✅ app·node·prometheus 3개 UP |
+| V5 | Grafana provisioning 대시보드 표시 | 로컬 3000 | 로컬 compose | ✅ | 미확인(3000은 서버 127.0.0.1에만 열림, SSH 터널로 확인 필요) |
+| V6 | Caddy 경유 비공개 경로 404 | `/actuator/*`, `/grafana/login`, `/grafana/api/ds/query`, `/grafana/` | 로컬 compose | ✅ 전부 404 | ✅ `/actuator/health`·`/actuator/prometheus`·`/grafana/login`·`/grafana/api/ds/query`·`/grafana/` 전부 404 |
+| V7 | 외부 포트 스캔 시 22(내 IP)·80·443만 열림 | `nmap` | GCP | 미실시 | ✅ 부분: nmap 대신 curl로 주요 포트만 외부 확인 — 443 응답, 22는 허용 IP에서 연결, 3000·8080·9090·9091·9100·1521·6379·20201·20202 외부 응답 없음(시간 초과). 서버 수신 포트: 22·80·443(전체), 3000(127.0.0.1), 20201·20202(GCP Ops Agent). 전체 포트 스캔은 미실시 |
+| V8 | HTTPS 쿠키 `Secure` | 로그인 응답 | 로컬 compose → GCP 재확인 | ✅ 로컬: `Secure; HttpOnly`, 리다이렉트 `https://`, 로그인 시 세션 ID 교체 | ✅ `JSESSIONID ... Secure; HttpOnly`, HSTS `max-age=31536000`, HTTP→HTTPS 308 |
+| V9 | 재부팅 후 전체 자동 복구 | `sudo reboot` | GCP | 미실시 | 미실시(서비스 중단 필요). 근거만 확인: 서버 `docker inspect`로 컨테이너 7개 모두 재시작 정책 `unless-stopped`, `systemctl is-enabled docker` → `enabled` |
+| V10 | 실측 메모리 기록 | `docker stats` | 로컬 → GCP | 로컬 참고값: db ~2.0GB, app ~360MB, grafana ~250MB, prometheus ~35MB | db ~1.0GB, app ~376MB(한도 1GB), grafana ~240MB, prometheus ~51MB, caddy ~15MB, node-exporter ~13MB, redis ~3MB. 호스트 7.7GB 중 사용 2.2GB, 스왑 1.0GB 사용 |
+| V11 | 공유 대시보드 브라우저 렌더링 | 실제 브라우저 | GCP | 미실시 (로컬은 curl로 페이지·API·패널 쿼리만 확인) | 미실시 |
+| V12 | 빈 DB 스키마 재현성 | `apply-schema.sh` 후 앱 기동, 개발 DB와 컬럼·인덱스 diff | 로컬 compose | ✅ diff 0 | 해당 없음 — GCP DB는 빈 DB가 아니라 로컬 개발 DB를 Data Pump로 이관(2026-12-15 배포 작업) |
+| V13 | 데모 계정 읽기 전용 | 데모 입장 후 화면·변경 요청 | GCP | — | ✅ (Claude 실측: 2026-12-16 브라우저+curl) 데모 입장 302→`/`, 배너 표시, 관리자 대시보드 200, `/admin/members`·`/hello` 403, 좋아요 POST 403 `READ_ONLY_ACCOUNT` (`demo-account.md`) |
+| V14 | 로그인 요청 제한·전달 헤더 위조 | 전달 헤더 7종을 매번 바꿔 가며 `POST /login` 반복(R1은 6회, 실측은 7회) | GCP | — | ✅ (Claude 실측: 2026-12-16 curl) 6·7번째 429 + `Retry-After: 60`, 로그에 실제 접속 IP 기록 (`login-rate-limit.md` R1) |
 
 ## 10. 구현 중 발견한 문제 (빈 DB 재현성)
 
@@ -227,5 +229,6 @@ management:
 
 | Version | Date | Changes | Author |
 |---|---|---|---|
+| 0.3 | 2026-12-16 | §9에 GCP 검증 결과 열 추가(V1~V12), 데모 계정(V13)·로그인 요청 제한(V14) 항목 추가 | Claude |
 | 0.2 | 2026-12-10 | 구현·로컬 검증 결과 반영, Grafana 허용 경로 확정, 빈 DB 재현성 문제(§10) 기록 | Claude |
 | 0.1 | 2026-12-10 | 최초 작성 (클라우드 GCP 확정, 모니터링 추가) | Claude |
