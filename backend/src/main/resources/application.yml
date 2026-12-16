@@ -63,6 +63,12 @@ demo:
   enabled: ${DEMO_ENABLED:false}
   user-id: ${DEMO_USER_ID:demo}
 
+# 로그인·데모 입장 POST의 IP별 1분 요청 한도. 상세: docs/02-design/features/login-rate-limit.md
+rate-limit:
+  enabled: ${RATE_LIMIT_ENABLED:true}
+  login-per-minute: ${RATE_LIMIT_LOGIN_PER_MINUTE:5}
+  demo-login-per-minute: ${RATE_LIMIT_DEMO_LOGIN_PER_MINUTE:10}
+
 openai:
   base-url: ${OPENAI_BASE_URL:https://api.openai.com}
   model: ${OPENAI_MODEL:gpt-4.1-mini}
