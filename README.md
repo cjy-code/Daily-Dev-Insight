@@ -7,7 +7,7 @@
 RSS로 개발자 뉴스를 수집하고, OpenAI API로 일일 지식과 일간 AI 트렌드를 생성해
 관리자 CMS와 사용자 화면에 제공하는 Spring Boot + Thymeleaf 서비스입니다.
 
-- 포트폴리오: [Notion 요약](https://app.notion.com/p/DailyDevInsight-RSS-AI-3b8806eb2ec081d6be8fd464578b8f4e)
+- 포트폴리오: [Notion 요약](https://mini-hawthorn-6e0.notion.site/DailyDevInsight-RSS-AI-3b8806eb2ec081d6be8fd464578b8f4e)
 - 시연 화면: [docs/portfolio/demo.md](docs/portfolio/demo.md)
 - 문제 해결 사례: [docs/portfolio/problem-solving.md](docs/portfolio/problem-solving.md)
 - 아키텍처 상세: [docs/portfolio/architecture.md](docs/portfolio/architecture.md)
@@ -25,7 +25,7 @@ Notion은 3~5분 안에 읽는 요약 페이지로 두고, 상세 설명과 시�
 
 | 문서 | 역할 |
 |---|---|
-| [Notion 요약](https://app.notion.com/p/DailyDevInsight-RSS-AI-3b8806eb2ec081d6be8fd464578b8f4e) | 채용담당자/면접관이 빠르게 보는 포트폴리오 요약 |
+| [Notion 요약](https://mini-hawthorn-6e0.notion.site/DailyDevInsight-RSS-AI-3b8806eb2ec081d6be8fd464578b8f4e) | 채용담당자/면접관이 빠르게 보는 포트폴리오 요약 |
 | [시연 화면](docs/portfolio/demo.md) | 기능별 화면, 시연 GIF, 단계별 설명 |
 | [문제 해결 사례](docs/portfolio/problem-solving.md) | SSRF/XXE, 댓글 성능 판단, AI 콘텐츠 파이프라인 |
 | [아키텍처 상세](docs/portfolio/architecture.md) | 서비스 흐름, ERD, 운영상 한계 |
@@ -235,7 +235,7 @@ docker compose up -d
 
 ### 9.2 DB 스키마 적용
 
-**빈 DB라면 스크립트 사용을 권장합니다.** 아래 0~10단계를 순서대로 적용하고, 무해한 중복 인덱스 오류(ORA-01408) 외의 오류가 있으면 실패로 처리합니다. 빈 Oracle XE 21에서 적용 후 기존 개발 DB와 컬럼·인덱스가 일치함을 확인했습니다(2026-12-10).
+**빈 DB라면 스크립트 사용을 권장합니다.** 아래 사전 단계와 0~10단계를 순서대로 적용하고, 무해한 중복 인덱스 오류(ORA-01408) 외의 오류가 있으면 실패로 처리합니다. 빈 Oracle XE 21에서 적용 후 기존 개발 DB와 컬럼·인덱스가 일치함을 확인했습니다(2026-12-10).
 
 ```bash
 # deploy/.env 의 DB 계정을 사용, deploy/docker-compose.yml 의 db 컨테이너 대상
@@ -244,7 +244,7 @@ bash deploy/scripts/apply-schema.sh
 
 수동으로 적용할 때는 SQL*Plus 기준으로 `SET SQLBLANKLINES ON`이 필요합니다(`CREATE TABLE` 본문에 빈 줄이 있음).
 
-**0단계(필수, 신규 Oracle 인스턴스인 경우)**: 아래 `docs/sql/` 마이그레이션들은 `users`/`daily_knowledge`/`tech_news` 기반 테이블이 이미 존재한다고 가정합니다(예: 1번 파일이 `tech_news`를 `ALTER TABLE`). 이 3개 테이블의 `CREATE TABLE`은 `backend/Query.sql` 5~46행에만 있습니다. 해당 파일을 통째로 실행하지 말고, **5~46행(테이블 3개 생성 + 인덱스)만** 먼저 실행하세요 — 1~3행은 기존 테이블 삭제(`DROP TABLE ... CASCADE CONSTRAINTS`, 신규 DB에서는 오류만 나고 불필요), 48행 이후는 테스트/조회용 샘플 데이터라 스키마 구축에는 필요 없습니다. `idx_daily_knowledge_date`는 UNIQUE 제약과 컬럼이 겹쳐 ORA-01408이 나는데 무시해도 됩니다.
+**사전 단계(필수, 신규 Oracle 인스턴스인 경우)**: 아래 `docs/sql/` 마이그레이션들은 `users`/`daily_knowledge`/`tech_news` 기반 테이블이 이미 존재한다고 가정합니다(예: 1번 파일이 `tech_news`를 `ALTER TABLE`). 이 3개 테이블의 `CREATE TABLE`은 `backend/Query.sql` 5~46행에만 있습니다. 해당 파일을 통째로 실행하지 말고, **5~46행(테이블 3개 생성 + 인덱스)만** 먼저 실행하세요 — 1~3행은 기존 테이블 삭제(`DROP TABLE ... CASCADE CONSTRAINTS`, 신규 DB에서는 오류만 나고 불필요), 48행 이후는 테스트/조회용 샘플 데이터라 스키마 구축에는 필요 없습니다. `idx_daily_knowledge_date`는 UNIQUE 제약과 컬럼이 겹쳐 ORA-01408이 나는데 무시해도 됩니다.
 
 그다음 아래 SQL을 Oracle에서 순서대로 적용하세요.
 
@@ -367,7 +367,7 @@ sh scripts/coverage-summary.sh   # 계층별 커버리지 표 출력
 
 ## 13. 문서
 
-- 포트폴리오 요약: [Notion 요약](https://app.notion.com/p/DailyDevInsight-RSS-AI-3b8806eb2ec081d6be8fd464578b8f4e)
+- 포트폴리오 요약: [Notion 요약](https://mini-hawthorn-6e0.notion.site/DailyDevInsight-RSS-AI-3b8806eb2ec081d6be8fd464578b8f4e)
 - 포트폴리오 상세:
   - [시연 화면](docs/portfolio/demo.md)
   - [문제 해결 사례](docs/portfolio/problem-solving.md)
